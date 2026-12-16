@@ -1,6 +1,6 @@
 # 0002. Contracts are defined in Pydantic and generated for TypeScript
 
-- Status: Accepted
+- Status: Superseded by [0011](0011-django-drf-backend.md)
 - Date: 2026-12-07
 
 ## Context

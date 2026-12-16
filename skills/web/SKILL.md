@@ -12,7 +12,7 @@ Stack: Vite, React, TypeScript, Tailwind CSS, vitest, oxlint. Target additions: 
 
 - `src/pages/` — screens; `src/components/{form,report,ui}/` — UI pieces; `src/hooks/` — React state.
 - `src/services/` — pure business logic (no React). `src/types/` — current contracts. `src/data/` — reference data.
-- `api/` — temporary Vercel Edge function (`/api/vagas`), replaced by FastAPI in Phase 3.
+- `api/` — temporary Vercel Edge function (`/api/vagas`), replaced by `apps/api` (`GET /api/v1/vagas/`) in Phase 6 integration.
 
 ## Rules
 

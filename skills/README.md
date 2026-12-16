@@ -12,12 +12,12 @@ Architectural decisions live in `docs/adr/` (index: `docs/adr/README.md`). Read 
 
 ## General Rules
 
-- Respect the boundaries between the Front-end (Vite), Back-end (Python/FastAPI), contracts (`packages/contracts/`), and MCP (up to 100 users).
+- Respect the boundaries between the Front-end (Vite), Back-end (Python + Django + DRF — ADR 0011), contracts (`packages/contracts/`), and MCP (up to 100 users).
 - If there is any conflict between a local rule (`apps/*/skills/`) and a general rule (`skills/*/SKILL.md`), the general rule takes precedence.
 - Keep changes focused on the requested scope.
 - Update relevant tests and validations.
 - Do not duplicate general rules in feature-specific skills.
-- Do not mix business logic with UI components or direct database access in routers.
+- Do not mix business logic with UI components or direct database access in views/routers.
 - Never expose one user's data to another user.
 - Never store secrets directly in the code.
 
@@ -26,7 +26,7 @@ Architectural decisions live in `docs/adr/` (index: `docs/adr/README.md`). Read 
 - JavaScript/TypeScript uses **pnpm** only (`pnpm install`, `pnpm <script>`, `pnpm dlx`). Never add `package-lock.json` or `yarn.lock`.
 - Root commands: `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`.
 - Domain names are Portuguese; infrastructure code is English (ADR 0009). User-facing text is pt-BR.
-- Shared contracts come from Pydantic and are generated for TypeScript; generated files are never edited by hand (ADR 0002).
+- Shared contracts come from DRF serializers via `drf-spectacular` OpenAPI 3 and are generated for TypeScript; generated files are never edited by hand (ADR 0011).
 
 ## Migration Status
 
@@ -36,9 +36,9 @@ The project is moving from a browser-only app to the modular architecture in pha
 |---|---|---|
 | 0 | Decisions (ADRs) | Done |
 | 1 | Folder structure, skills, pnpm workspaces | Done |
-| 2 | Contracts (`packages/contracts`) | Not started |
-| 3 | Back-end foundation (`apps/api`) | Not started |
-| 4 | Port domain logic to Python with parity fixtures | Not started |
+| 2 | Contracts (`packages/contracts`) | In progress (OpenAPI 3 via `drf-spectacular`) |
+| 3 | Back-end foundation (`apps/api`) | Done (Django + DRF, JWT auth, repositories, throttling) |
+| 4 | Port domain logic to Python with parity fixtures | In progress (engines ported + parity tests) |
 | 5 | MCP tools | Not started |
 | 6 | Front end consumes the API | Not started |
 | 7 | Governance and CI | Not started |

@@ -4,6 +4,23 @@ dist/
 .env.local
 .env.*
 !.env.example
+!apps/web/.env.example
+!apps/api/.env.example
 .vercel/
 .vercel
 .env*
+!.env.example
+!apps/web/.env.example
+!apps/api/.env.example
+
+# Python / Django (apps/api)
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+apps/api/db.sqlite3
+apps/api/staticfiles/
