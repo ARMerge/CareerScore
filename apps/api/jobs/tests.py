@@ -3,14 +3,18 @@
 from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
+from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from candidates.tests import sample_candidate_payload
 from jobs.models import JobSearchCache
+from jobs.services.providers import JobAggregatorService, MockJobProvider
 
 
 class JobsAPITestCase(APITestCase):
+    def setUp(self) -> None:
+        cache.clear()
     @override_settings(JSEARCH_API_KEY="")
     def test_vagas_proxy_missing_key_returns_503(self):
         resp = self.client.get("/api/v1/vagas/?area=tecnologia")
@@ -149,3 +153,51 @@ class JobsAPITestCase(APITestCase):
         self.assertGreaterEqual(resp.data["compatibilidadeGeral"], 80)
         self.assertGreaterEqual(resp.data["confiabilidade"]["percentual"], 60)
         self.assertEqual(resp.data["recomendacaoCandidatura"], "recomendada")
+
+    def test_aggregator_service_works_with_in_memory_cache_store(self):
+        class InMemoryCache:
+            def __init__(self):
+                self.data = {}
+
+            def get_valid(self, cache_key):
+                return self.data.get(cache_key)
+
+            def save(self, cache_key, *, filters, vagas, ttl_hours=24):
+                self.data[cache_key] = {"vagas": vagas, "consultadoEm": "2026-12-16T00:00:00Z"}
+
+        class FakeRealProvider:
+            id = "real"
+            nome = "Fake Real"
+            tipo = "real"
+
+            def __init__(self):
+                self.calls = 0
+
+            def buscar(self, filtros):
+                self.calls += 1
+                return {
+                    "sucesso": True,
+                    "vagas": [
+                        {
+                            "id": "r1",
+                            "titulo": "Dev React",
+                            "empresa": "Acme",
+                            "areaId": "tecnologia",
+                            "fonte": {"id": "real", "nome": "Fake Real", "tipo": "real"},
+                            "status": "ativa",
+                        }
+                    ],
+                }
+
+        store = InMemoryCache()
+        provider = FakeRealProvider()
+        agg = JobAggregatorService(providers=[provider, MockJobProvider()], cache_store=store)
+
+        first = agg.buscar({"areaId": "tecnologia"})
+        self.assertFalse(first["deCache"])
+        self.assertEqual(provider.calls, 1)
+        self.assertEqual(len(store.data), 1)
+
+        second = agg.buscar({"areaId": "tecnologia"})
+        self.assertTrue(second["deCache"])
+        self.assertEqual(provider.calls, 1)

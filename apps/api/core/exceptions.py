@@ -5,7 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 from rest_framework import status
-from rest_framework.exceptions import APIException, NotFound, ValidationError
+from rest_framework.exceptions import (
+    APIException,
+    AuthenticationFailed,
+    NotAuthenticated,
+    NotFound,
+    PermissionDenied,
+    Throttled,
+    ValidationError,
+)
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -57,11 +65,39 @@ def careerscore_exception_handler(exc: Exception, context: dict[str, Any]) -> Re
             detalhes=response.data,
         )
 
+    if isinstance(exc, (NotAuthenticated, AuthenticationFailed)) or response.status_code == status.HTTP_401_UNAUTHORIZED:
+        detail = response.data.get("detail") if isinstance(response.data, dict) else None
+        return erro_response(
+            erro="nao_autenticado",
+            mensagem=str(detail) if isinstance(exc, AuthenticationFailed) and detail else "Autenticação necessária para acessar este recurso.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if isinstance(exc, PermissionDenied) or response.status_code == status.HTTP_403_FORBIDDEN:
+        return erro_response(
+            erro="acesso_negado",
+            mensagem="Você não tem permissão para executar esta ação.",
+            status_code=status.HTTP_403_FORBIDDEN,
+        )
+
     if isinstance(exc, NotFound) or response.status_code == status.HTTP_404_NOT_FOUND:
         return erro_response(
             erro="nao_encontrado",
             mensagem="Recurso não encontrado.",
             status_code=status.HTTP_404_NOT_FOUND,
+        )
+
+    if isinstance(exc, Throttled) or response.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
+        wait = getattr(exc, "wait", None)
+        mensagem = (
+            f"Limite de requisições excedido. Tente novamente em {int(wait)} segundos."
+            if isinstance(wait, (int, float)) and wait > 0
+            else "Limite de requisições excedido. Tente novamente em instantes."
+        )
+        return erro_response(
+            erro="limite_requisicoes",
+            mensagem=mensagem,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         )
 
     if response.status_code == status.HTTP_405_METHOD_NOT_ALLOWED:

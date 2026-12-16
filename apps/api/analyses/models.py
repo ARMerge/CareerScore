@@ -1,4 +1,4 @@
-"""Persistence model for career analyses, action-plan progress, edited resumes, and score history."""
+"""Persistence model for authenticated career analyses, action-plan progress, edited resumes, and history."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from candidates.models import CandidateProfile
 class CareerAnalysis(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     analysis_code = models.CharField(max_length=64, unique=True, db_index=True)
-    client_id = models.CharField(max_length=120, blank=True, default="", db_index=True)
+    owner_id = models.CharField(max_length=128, db_index=True)
     candidate = models.ForeignKey(
         CandidateProfile,
         on_delete=models.SET_NULL,

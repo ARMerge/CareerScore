@@ -1,22 +1,20 @@
-"""Job providers (JSearch + Mock fallback) and JobAggregatorService with 24h DB cache.
+"""Framework-free job providers (JSearch + Mock fallback) and JobAggregatorService.
 
-Mirrors api/vagas.ts, jsearchJobProvider.ts, mockJobProvider.ts, vagasCacheService.ts,
-and jobAggregatorService.ts.
+Mirrors apps/web/api/vagas.ts, jsearchJobProvider.ts, mockJobProvider.ts,
+vagasCacheService.ts, and jobAggregatorService.ts without Django/ORM coupling.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
-from typing import Any
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Protocol
 
 import requests
-from django.conf import settings
-from django.utils import timezone as dj_timezone
 
 from core.utils import now_iso
-from jobs.models import JobSearchCache
 from references.data import VAGAS_MOCK_BRUTAS
 from references.services import obter_area_por_id
 
@@ -29,6 +27,32 @@ from .normalizers import (
 )
 
 LIMITE_MAXIMO_RESULTADOS_JSEARCH = 10
+DEFAULT_JSEARCH_ENDPOINT = "https://api.openwebninja.com/jsearch/search-v2"
+
+
+@dataclass(frozen=True)
+class JSearchConfig:
+    """Explicit runtime configuration injected from the application/composition layer."""
+
+    api_key: str = ""
+    endpoint: str = DEFAULT_JSEARCH_ENDPOINT
+    timeout_seconds: int = 8
+    cache_ttl_hours: int = 24
+
+
+class JobCacheStore(Protocol):
+    """Port for 24h job search caching (implemented by jobs/repositories.py)."""
+
+    def get_valid(self, cache_key: str) -> dict[str, Any] | None: ...
+
+    def save(
+        self,
+        cache_key: str,
+        *,
+        filters: dict[str, Any],
+        vagas: list[dict[str, Any]],
+        ttl_hours: int = 24,
+    ) -> None: ...
 
 
 def _sanitizar_texto(valor: str | None, tamanho_maximo: int = 80) -> str | None:
@@ -51,6 +75,7 @@ def _extrair_vagas_brutas_jsearch(corpo: Any) -> list[dict[str, Any]] | None:
 
 def consultar_jsearch_direto(
     *,
+    config: JSearchConfig | None = None,
     termo: str | None = None,
     area_id: str | None = None,
     cargo: str | None = None,
@@ -61,7 +86,8 @@ def consultar_jsearch_direto(
     pagina: int = 1,
 ) -> tuple[int, dict[str, Any]]:
     """Direct server-side proxy to OpenWeb Ninja JSearch API (replaces Edge api/vagas.ts)."""
-    api_key = getattr(settings, "JSEARCH_API_KEY", "").strip()
+    cfg = config or JSearchConfig()
+    api_key = cfg.api_key.strip()
     if not api_key:
         return 503, {
             "erro": "chave_ausente",
@@ -90,11 +116,13 @@ def consultar_jsearch_direto(
     if modalidade == "Remoto":
         params["work_from_home"] = "true"
 
-    endpoint = getattr(settings, "JSEARCH_ENDPOINT", "https://api.openwebninja.com/jsearch/search-v2")
-    timeout = getattr(settings, "JSEARCH_TIMEOUT_SECONDS", 8)
-
     try:
-        resp = requests.get(endpoint, params=params, headers={"X-API-Key": api_key}, timeout=timeout)
+        resp = requests.get(
+            cfg.endpoint,
+            params=params,
+            headers={"X-API-Key": api_key},
+            timeout=cfg.timeout_seconds,
+        )
     except requests.Timeout:
         return 504, {
             "erro": "timeout",
@@ -186,8 +214,12 @@ class JSearchJobProvider:
     nome = "JSearch (LinkedIn, Indeed, Glassdoor e outros)"
     tipo = "real"
 
+    def __init__(self, config: JSearchConfig | None = None) -> None:
+        self.config = config or JSearchConfig()
+
     def buscar(self, filtros: dict[str, Any]) -> dict[str, Any]:
         status_code, payload = consultar_jsearch_direto(
+            config=self.config,
             termo=filtros.get("palavraChave"),
             area_id=filtros.get("areaId"),
             cargo=filtros.get("cargo"),
@@ -202,7 +234,7 @@ class JSearchJobProvider:
         return {"vagas": payload.get("vagas") or [], "sucesso": True}
 
 
-def _build_cache_key(filtros: dict[str, Any]) -> str:
+def build_cache_key(filtros: dict[str, Any]) -> str:
     canonical = {
         "areaId": filtros.get("areaId") or "",
         "cargo": (filtros.get("cargo") or "").strip().lower(),
@@ -217,33 +249,6 @@ def _build_cache_key(filtros: dict[str, Any]) -> str:
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
-def _obter_cache_vagas(filtros: dict[str, Any]) -> dict[str, Any] | None:
-    key = _build_cache_key(filtros)
-    agora = dj_timezone.now()
-    entry = JobSearchCache.objects.filter(cache_key=key, expires_at__gt=agora).first()
-    if not entry:
-        return None
-    return {
-        "vagas": entry.vagas,
-        "consultadoEm": entry.consultado_em.isoformat().replace("+00:00", "Z"),
-    }
-
-
-def _salvar_cache_vagas(filtros: dict[str, Any], vagas: list[dict[str, Any]]) -> None:
-    key = _build_cache_key(filtros)
-    agora = dj_timezone.now()
-    ttl_hours = getattr(settings, "JSEARCH_CACHE_TTL_HOURS", 24)
-    JobSearchCache.objects.update_or_create(
-        cache_key=key,
-        defaults={
-            "filters": filtros,
-            "vagas": vagas,
-            "consultado_em": agora,
-            "expires_at": agora + timedelta(hours=ttl_hours),
-        },
-    )
-
-
 def _sort_key_data_publicacao(vaga: dict[str, Any]) -> float:
     data = vaga.get("dataPublicacao")
     if not data:
@@ -255,8 +260,15 @@ def _sort_key_data_publicacao(vaga: dict[str, Any]) -> float:
 
 
 class JobAggregatorService:
-    def __init__(self, providers: list[Any] | None = None) -> None:
+    def __init__(
+        self,
+        providers: list[Any] | None = None,
+        cache_store: JobCacheStore | None = None,
+        cache_ttl_hours: int = 24,
+    ) -> None:
         self.providers = providers if providers is not None else [JSearchJobProvider(), MockJobProvider()]
+        self.cache_store = cache_store
+        self.cache_ttl_hours = cache_ttl_hours
 
     def buscar(
         self,
@@ -264,8 +276,9 @@ class JobAggregatorService:
         forcar_atualizacao: bool = False,
         usar_cache: bool = True,
     ) -> dict[str, Any]:
-        if usar_cache and not forcar_atualizacao:
-            em_cache = _obter_cache_vagas(filtros)
+        cache_key = build_cache_key(filtros)
+        if usar_cache and not forcar_atualizacao and self.cache_store is not None:
+            em_cache = self.cache_store.get_valid(cache_key)
             if em_cache:
                 vagas_cache = em_cache["vagas"]
                 return {
@@ -317,8 +330,13 @@ class JobAggregatorService:
         usou_fallback = existe_real and so_demo
 
         consultado_em = now_iso()
-        if usar_cache and algum_real_sucesso:
-            _salvar_cache_vagas(filtros, vagas)
+        if usar_cache and algum_real_sucesso and self.cache_store is not None:
+            self.cache_store.save(
+                cache_key,
+                filters=filtros,
+                vagas=vagas,
+                ttl_hours=self.cache_ttl_hours,
+            )
 
         if not execucao_real:
             status_fonte_real = "sem_provider_real"

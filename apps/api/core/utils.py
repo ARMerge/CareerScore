@@ -1,14 +1,13 @@
-"""Shared text, date, ID, and request helpers matching src/utils/*."""
+"""Shared framework-free text, date, and ID helpers matching apps/web/src/utils/*."""
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 import uuid
 from datetime import datetime, timezone
 from typing import Any
-
-from rest_framework.request import Request
 
 _MESES_PT = [
     "jan",
@@ -108,17 +107,8 @@ def deduplicar_textos(valores: list[str]) -> list[str]:
     return resultado
 
 
-def get_client_id(request: Request) -> str:
-    """Extract optional X-Client-Id header for anonymous multi-device scoping."""
-    header = request.headers.get("X-Client-Id") or ""
-    cleaned = header.strip()[:120]
-    return cleaned
-
-
 def js_round(value: float) -> int:
     """Match JavaScript Math.round() half-towards-positive-infinity behavior."""
-    import math
-
     return math.floor(value + 0.5)
 
 

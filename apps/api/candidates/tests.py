@@ -1,6 +1,12 @@
-"""Tests for Candidate profiles, drafts, client scoping, and validation."""
+"""Tests for Candidate profiles, drafts, JWT auth, cross-user 404 isolation, and validation."""
 
+from django.core.cache import cache
+from django.test import override_settings
 from rest_framework.test import APITestCase
+
+from core.tests import TEST_JWT_AUDIENCE, TEST_JWT_ISSUER, TEST_JWT_SECRET, make_auth_headers
+
+from .repositories import CandidateRepository
 
 
 def sample_candidate_payload(**overrides):
@@ -56,10 +62,25 @@ def sample_candidate_payload(**overrides):
     return base
 
 
+@override_settings(
+    JWT_SECRET=TEST_JWT_SECRET,
+    JWT_ISSUER=TEST_JWT_ISSUER,
+    JWT_AUDIENCE=TEST_JWT_AUDIENCE,
+)
 class CandidateAPITestCase(APITestCase):
-    def test_crud_and_client_scoping(self):
-        headers_a = {"HTTP_X_CLIENT_ID": "client-a"}
-        headers_b = {"HTTP_X_CLIENT_ID": "client-b"}
+    def setUp(self) -> None:
+        cache.clear()
+
+    def test_anonymous_cannot_access_persisted_candidate_endpoints(self):
+        self.assertEqual(self.client.get("/api/v1/candidatos/").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/v1/candidatos/", {"candidato": sample_candidate_payload()}, format="json").status_code,
+            401,
+        )
+
+    def test_crud_and_cross_user_404_isolation(self):
+        headers_a = make_auth_headers("user-a")
+        headers_b = make_auth_headers("user-b")
 
         create_resp = self.client.post(
             "/api/v1/candidatos/",
@@ -73,12 +94,35 @@ class CandidateAPITestCase(APITestCase):
         # Trailing slash stripped from links by sanitizar_links
         self.assertEqual(create_resp.data["candidato"]["links"][0]["url"], "https://github.com/anasouza")
 
-        # Client B cannot see Client A's draft
+        # User B cannot list, read, update, or delete User A's profile (404, never 403)
         list_b = self.client.get("/api/v1/candidatos/?draft=true", **headers_b)
         self.assertEqual(list_b.status_code, 200)
         self.assertEqual(len(list_b.data), 0)
 
-        # Client A sees and updates draft
+        get_b = self.client.get(f"/api/v1/candidatos/{cand_id}/", **headers_b)
+        self.assertEqual(get_b.status_code, 404)
+        self.assertEqual(get_b.data["erro"], "nao_encontrado")
+
+        put_b = self.client.put(
+            f"/api/v1/candidatos/{cand_id}/",
+            {"isDraft": False, "candidato": sample_candidate_payload(nome="Hack")},
+            format="json",
+            **headers_b,
+        )
+        self.assertEqual(put_b.status_code, 404)
+
+        patch_b = self.client.patch(
+            f"/api/v1/candidatos/{cand_id}/",
+            {"nome": "Hack"},
+            format="json",
+            **headers_b,
+        )
+        self.assertEqual(patch_b.status_code, 404)
+
+        del_b = self.client.delete(f"/api/v1/candidatos/{cand_id}/", **headers_b)
+        self.assertEqual(del_b.status_code, 404)
+
+        # User A sees and updates draft
         patch_resp = self.client.patch(
             f"/api/v1/candidatos/{cand_id}/",
             {"isDraft": False, "nome": "Ana Paula Souza"},
@@ -89,11 +133,15 @@ class CandidateAPITestCase(APITestCase):
         self.assertFalse(patch_resp.data["isDraft"])
         self.assertEqual(patch_resp.data["candidato"]["nome"], "Ana Paula Souza")
 
-        # Delete
+        # Delete by owner succeeds
         del_resp = self.client.delete(f"/api/v1/candidatos/{cand_id}/", **headers_a)
         self.assertEqual(del_resp.status_code, 204)
 
-    def test_validate_candidate_errors_and_success(self):
+    def test_repository_rejects_empty_owner_id(self):
+        with self.assertRaises(ValueError):
+            CandidateRepository.list_for_owner(owner_id="")
+
+    def test_validate_candidate_errors_and_success_works_anonymously(self):
         ok_resp = self.client.post("/api/v1/candidatos/validar/", sample_candidate_payload(), format="json")
         self.assertEqual(ok_resp.status_code, 200)
         self.assertTrue(ok_resp.data["valido"])

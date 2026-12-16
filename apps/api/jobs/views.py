@@ -1,4 +1,4 @@
-"""DRF views for JSearch proxy, job recommendations, and compatibility scoring."""
+"""Thin DRF views for JSearch proxy, job recommendations, and compatibility scoring."""
 
 from __future__ import annotations
 
@@ -8,16 +8,20 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from candidates.services import normalizar_candidato
+from core.throttling import JobSearchProxyThrottle
 
 from .serializers import VagasCompatibilidadeRequestSerializer, VagasRecomendacoesRequestSerializer
-from .services.compatibility import calcular_compatibilidade
-from .services.providers import consultar_jsearch_direto
-from .services.recommendations import calcular_padrao_mercado, gerar_recomendacoes
+from .use_cases import (
+    executar_compatibilidade_vagas,
+    executar_proxy_vagas,
+    executar_recomendacoes_vagas,
+)
 
 
 class VagasProxyView(APIView):
     """Direct Django replacement for the Vercel Edge function GET /api/vagas."""
+
+    throttle_classes = [JobSearchProxyThrottle]
 
     @extend_schema(
         summary="Buscar vagas reais via proxy JSearch",
@@ -40,7 +44,7 @@ class VagasProxyView(APIView):
         except (TypeError, ValueError):
             pagina = 1
 
-        status_code, payload = consultar_jsearch_direto(
+        status_code, payload = executar_proxy_vagas(
             termo=qp.get("termo"),
             area_id=qp.get("area"),
             cargo=qp.get("cargo"),
@@ -62,6 +66,8 @@ class VagasProxyView(APIView):
 class VagasRecomendacoesView(APIView):
     """Aggregates jobs, evaluates 15-dimension compatibility, and computes market patterns."""
 
+    throttle_classes = [JobSearchProxyThrottle]
+
     @extend_schema(
         summary="Gerar recomendações de vagas e padrão de mercado para o candidato",
         request=VagasRecomendacoesRequestSerializer,
@@ -71,16 +77,11 @@ class VagasRecomendacoesView(APIView):
         serializer = VagasRecomendacoesRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        candidato = normalizar_candidato(data["candidato"])
-        resultado = gerar_recomendacoes(candidato, forcar_atualizacao=data["forcarAtualizacao"])
-        padrao = calcular_padrao_mercado(candidato, [r["vaga"] for r in resultado["recomendacoes"]])
-        meta = {k: v for k, v in resultado.items() if k != "recomendacoes"}
         return Response(
-            {
-                "recomendacoes": resultado["recomendacoes"],
-                "padraoMercado": padrao,
-                "metaVagas": meta,
-            }
+            executar_recomendacoes_vagas(
+                data["candidato"],
+                forcar_atualizacao=data["forcarAtualizacao"],
+            )
         )
 
 
@@ -96,9 +97,10 @@ class VagasCompatibilidadeView(APIView):
         serializer = VagasCompatibilidadeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        candidato = normalizar_candidato(data["candidato"])
-
-        if data.get("vaga"):
-            return Response(calcular_compatibilidade(candidato, data["vaga"]))
-        resultados = [calcular_compatibilidade(candidato, v) for v in data["vagas"]]
-        return Response({"resultados": resultados})
+        return Response(
+            executar_compatibilidade_vagas(
+                data["candidato"],
+                vaga=data.get("vaga"),
+                vagas=data.get("vagas"),
+            )
+        )

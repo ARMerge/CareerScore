@@ -1,4 +1,4 @@
-"""DRF views for external integrations (GitHub & certificate skill detection)."""
+"""Thin DRF views for external integrations (GitHub & certificate skill detection)."""
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .serializers import CertificateSkillsRequestSerializer, GithubAnalyzeRequestSerializer
-from .services import analisar_github, detectar_competencias_em_texto
+from .use_cases import executar_analise_github, executar_deteccao_certificados
 
 
 class GithubAnalyzeView(APIView):
@@ -19,8 +19,7 @@ class GithubAnalyzeView(APIView):
     def post(self, request: Request) -> Response:
         serializer = GithubAnalyzeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        resultado = analisar_github(serializer.validated_data["url"])
-        return Response(resultado)
+        return Response(executar_analise_github(serializer.validated_data["url"]))
 
 
 class CertificateSkillsView(APIView):
@@ -33,12 +32,9 @@ class CertificateSkillsView(APIView):
         serializer = CertificateSkillsRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-
-        if data.get("textosPorCertificado"):
-            por_cert = {
-                cert_id: detectar_competencias_em_texto(txt)
-                for cert_id, txt in data["textosPorCertificado"].items()
-            }
-            return Response({"competenciasPorCertificado": por_cert})
-
-        return Response({"competencias": detectar_competencias_em_texto(data.get("texto", ""))})
+        return Response(
+            executar_deteccao_certificados(
+                texto=data.get("texto", ""),
+                textos_por_certificado=data.get("textosPorCertificado"),
+            )
+        )

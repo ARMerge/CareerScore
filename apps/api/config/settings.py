@@ -1,4 +1,4 @@
-"""Django settings for the CareerScore API."""
+"""Django settings for the CareerScore API (ADR 0011)."""
 
 from __future__ import annotations
 
@@ -136,12 +136,35 @@ CORS_ALLOW_HEADERS = [
     "content-type",
     "origin",
     "user-agent",
-    "x-client-id",
     "x-csrftoken",
     "x-requested-with",
 ]
 
+# External identity provider JWT verification (ADR 0004)
+JWT_SECRET = os.environ.get("JWT_SECRET", "").strip()
+JWT_JWKS_URL = os.environ.get("JWT_JWKS_URL", "").strip()
+JWT_PUBLIC_KEY = os.environ.get("JWT_PUBLIC_KEY", "").strip()
+JWT_ISSUER = os.environ.get("JWT_ISSUER", "").strip()
+JWT_AUDIENCE = os.environ.get("JWT_AUDIENCE", "").strip()
+JWT_ALGORITHMS = tuple(_env_list("JWT_ALGORITHMS", ["HS256", "RS256"]))
+JWT_LEEWAY_SECONDS = int(os.environ.get("JWT_LEEWAY_SECONDS", "0"))
+
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core.authentication.ExternalJWTAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    "DEFAULT_THROTTLE_CLASSES": [
+        "core.throttling.AnonIPRateThrottle",
+        "core.throttling.AuthenticatedUserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.environ.get("API_THROTTLE_ANON", "60/minute"),
+        "user": os.environ.get("API_THROTTLE_USER", "120/minute"),
+        "jsearch": os.environ.get("API_THROTTLE_JSEARCH", "20/minute"),
+    },
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
         "rest_framework.renderers.BrowsableAPIRenderer",
@@ -157,8 +180,9 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "CareerScore API",
     "DESCRIPTION": (
-        "API REST em Django + DRF extraída do CareerScore para análise de empregabilidade, "
-        "compatibilidade ATS, geração/comparação de currículo otimizado e recomendação de vagas."
+        "API REST em Django + DRF do CareerScore para análise de empregabilidade, "
+        "compatibilidade ATS, geração/comparação de currículo otimizado e recomendação de vagas "
+        "(ADR 0011)."
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,

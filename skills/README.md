@@ -1,37 +1,60 @@
 # CareerScore — AI & Developer Skills Guide
 
-CareerScore is evolving from a coupled browser application into a **three-layer architecture**:
-
-| Layer | Responsibility | Current Location | Skill |
-|---|---|---|---|
-| **API** | REST endpoints, domain engines, external proxies, persistence | `apps/api/` (Python + Django + DRF) | `skills/api/SKILL.md` |
-| **Front-End** | User interface, forms, charts, browser-only PDF/DOCX extraction | Root `src/`, `api/vagas.ts` (legacy; future `apps/web/`) | `skills/web/SKILL.md` |
-| **Data** | Reference catalogs, market datasets, ingestion & analytics | Embedded in `apps/api/references/` & `src/data/` (future `apps/data/`) | `skills/data/SKILL.md` |
-
-## Reading Order
+Before making any code changes, read:
 
 1. This file (`skills/README.md`).
-2. The layer skill (`skills/api/SKILL.md`, `skills/web/SKILL.md`, or `skills/data/SKILL.md`).
-3. Any local feature skill (e.g., `apps/api/skills/vagas-jsearch.md`).
+2. The general skill for the corresponding area:
+   - `skills/web/SKILL.md` — front end (`apps/web`)
+   - `skills/api/SKILL.md` — back end and MCP (`apps/api`)
+3. The specific skill in `apps/web/skills/` or `apps/api/skills/`, if the task involves a command or feature documented there.
+
+Architectural decisions live in `docs/adr/` (index: `docs/adr/README.md`). Read the ADRs relevant to your change; do not contradict an accepted ADR — propose a new one instead.
 
 ## General Rules
 
-- **Respect layer boundaries:** Never import or couple React UI code into `apps/api/`, and never put secrets or third-party API keys into front-end bundles.
-- **General rules beat local rules:** If a local skill conflicts with `skills/README.md` or a layer `SKILL.md`, follow the general rule.
-- **Preserve working code during migration:** Do not delete or break the existing root React/Vite app or `api/vagas.ts` while the Django API is under review and integration.
-- **Naming convention:** Domain concepts and JSON API payloads follow Portuguese domain terminology matching the existing product (`scoreEmpregabilidade`, `pontuacaoDetalhes`, `vagaRecomendada`, pt-BR user messages). Infrastructure, Django apps, modules, and internal Python code use English (`snake_case`).
-- **Privacy first:** Resume and certificate files are parsed in the browser; the API receives extracted text only, never raw uploaded binaries unless explicitly designed otherwise.
-- **No secrets in git:** Never commit `.env` files, API keys, or tokens.
-- **Always verify with tests:** Any behavioral change must add or update automated tests in the affected layer.
+- Respect the boundaries between the Front-end (Vite), Back-end (Python + Django + DRF — ADR 0011), contracts (`packages/contracts/`), and MCP (up to 100 users).
+- If there is any conflict between a local rule (`apps/*/skills/`) and a general rule (`skills/*/SKILL.md`), the general rule takes precedence.
+- Keep changes focused on the requested scope.
+- Update relevant tests and validations.
+- Do not duplicate general rules in feature-specific skills.
+- Do not mix business logic with UI components or direct database access in views/routers.
+- Never expose one user's data to another user.
+- Never store secrets directly in the code.
+
+## Repository Conventions
+
+- JavaScript/TypeScript uses **pnpm** only (`pnpm install`, `pnpm <script>`, `pnpm dlx`). Never add `package-lock.json` or `yarn.lock`.
+- Root commands: `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`.
+- Domain names are Portuguese; infrastructure code is English (ADR 0009). User-facing text is pt-BR.
+- Shared contracts come from DRF serializers via `drf-spectacular` OpenAPI 3 and are generated for TypeScript; generated files are never edited by hand (ADR 0011).
+
+## Migration Status
+
+The project is moving from a browser-only app to the modular architecture in phases (see `docs/adr/0003-domain-logic-port-with-parity.md`):
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Decisions (ADRs) | Done |
+| 1 | Folder structure, skills, pnpm workspaces | Done |
+| 2 | Contracts (`packages/contracts`) | In progress (OpenAPI 3 via `drf-spectacular`) |
+| 3 | Back-end foundation (`apps/api`) | Done (Django + DRF, JWT auth, repositories, throttling) |
+| 4 | Port domain logic to Python with parity fixtures | In progress (engines ported + parity tests) |
+| 5 | MCP tools | Not started |
+| 6 | Front end consumes the API | Not started |
+| 7 | Governance and CI | Not started |
+
+Until Phase 6 completes, the business rules still run in `apps/web/src/services`. They remain the reference implementation: do not change their behavior without updating tests and noting it for the Python port.
 
 ## Skill File Format
 
-Every layer or feature skill should start with YAML frontmatter:
+Every skill file starts with frontmatter stating its scope:
 
 ```markdown
 ---
 name: short-kebab-name
-description: one-line summary of scope and when to read it
-scope: glob patterns it applies to
+description: one line — what it covers and when to read it
+scope: paths it applies to
 ---
 ```
+
+Instructions must be concise, verifiable, and free of contradictions with the rules above.

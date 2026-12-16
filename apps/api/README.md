@@ -1,23 +1,28 @@
 # CareerScore API (`apps/api`)
 
-Decoupled REST API layer for **CareerScore**, built with **Python + Django + Django REST Framework (DRF)**.
-It mirrors all domain engines, workflows, and data flows of the existing browser-coupled application so the Front-End can migrate incrementally to consume it, while establishing clean boundaries for the future **Front-End** and **Data** layers.
+REST API layer for **CareerScore**, built with **Python + Django + Django REST Framework (DRF)** per [ADR 0011](../../docs/adr/0011-django-drf-backend.md).
 
 ---
 
-## Architecture Overview
+## Architecture & Layering
+
+```text
+views.py (thin HTTP)  ─┐
+                       ├─► use_cases.py / services/ (framework-free domain logic) ─► repositories.py (Django ORM) ─► DB
+serializers.py (schema)┘
+```
 
 ```text
 apps/api/
-├── config/          # Django project settings, root URL routing, WSGI/ASGI
-├── core/            # Shared enums, normalization/date utils, uniform error handler, health check
+├── config/          # Django settings, root URL routing, WSGI/ASGI
+├── core/            # External JWT auth (ADR 0004), rate throttling (ADR 0005), uniform errors, enums, utils, pgvector migration (ADR 0008), health check
 ├── references/      # Read-only reference catalogs (areas, skills, platforms, study resources, compatibility bands/weights)
-├── candidates/      # CandidateProfile & draft persistence, form validation, seniority/education inference
+├── candidates/      # CandidateProfile model, repository, use cases, form validation, seniority/education inference
 ├── integrations/    # Public GitHub profile analyzer & certificate skill detector
-├── resumes/         # 10-category heuristic ATS analyzer, optimized ATS resume generator, comparator & validator
-├── jobs/            # JSearch proxy, 24h DB cache (JobSearchCache), MockJobProvider fallback, 15-dim compatibility & market patterns
-├── analyses/        # Full analysis orchestrator, Employability Score v2, benchmark, What-If simulator, career suggestions, action-plan progress & history
-└── skills/          # Local API feature skills (e.g., vagas-jsearch.md)
+├── resumes/         # 10-category heuristic ATS analyzer, optimized ATS résumé generator, comparator & validator
+├── jobs/            # JSearch proxy, 24h DB cache repository, MockJobProvider fallback, 15-dim compatibility & market patterns
+├── analyses/        # Career analysis pipeline, repository, Employability Score v2, benchmark, What-If simulator, career suggestions, action-plan progress & history
+└── skills/          # Local API feature skills (README.md, vagas-jsearch.md)
 ```
 
 ---
@@ -35,12 +40,18 @@ python manage.py migrate
 python manage.py runserver 8000
 ```
 
-Interactive OpenAPI 3 documentation:
+Interactive OpenAPI 3 documentation & contract export (ADR 0011):
 - Schema JSON/YAML: `GET http://localhost:8000/api/schema/`
 - Swagger UI: `GET http://localhost:8000/api/docs/`
+- Export to `packages/contracts`:
+  ```bash
+  python manage.py spectacular --format openapi-json --file ../../packages/contracts/openapi.json
+  ```
 
-Run tests:
+Run verification checks & tests:
 ```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
@@ -51,25 +62,29 @@ python manage.py test
 | `DJANGO_SECRET_KEY` | Prod | local dev key | Django signing secret |
 | `DJANGO_DEBUG` | No | `true` | Enable Django debug mode |
 | `DJANGO_ALLOWED_HOSTS` | No | `localhost,127.0.0.1` | Comma-separated allowed hosts |
-| `DATABASE_URL` | No | local `db.sqlite3` | Optional `postgres://...` connection string |
+| `DATABASE_URL` | No | local `db.sqlite3` | Optional `postgres://...` URL (pgvector extension auto-enabled in migration) |
 | `CORS_ALLOWED_ORIGINS` | No | `http://localhost:5173,http://127.0.0.1:5173` | Allowed front-end origins |
+| `JWT_SECRET` / `JWT_JWKS_URL` / `JWT_PUBLIC_KEY` | Auth | empty | External identity provider JWT verification keys (ADR 0004) |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Auth | empty | Expected JWT `iss` and `aud` claims |
+| `API_THROTTLE_ANON` / `API_THROTTLE_USER` / `API_THROTTLE_JSEARCH` | No | `60/minute`, `120/minute`, `20/minute` | Rate limits per IP (anon) and per user (auth) |
 | `JSEARCH_API_KEY` | For real jobs | empty (falls back to demo jobs) | OpenWeb Ninja JSearch key (`X-API-Key`, server-side only) |
 | `GITHUB_API_TOKEN` | No | empty | Optional token to raise GitHub API rate limits |
 
 ---
 
-## Conventions
+## Security, Auth & Conventions
 
 - **Base URL:** `/api/v1/`
-- **JSON Payload Naming:** Domain JSON keys keep the product's existing Portuguese `camelCase` names (`scoreEmpregabilidade`, `pontuacaoDetalhes`, `vagaRecomendada`, etc.) for direct Front-End compatibility.
-- **Anonymous Client Scoping:** Send an optional `X-Client-Id` header (e.g. a browser-generated UUID) to isolate drafts, candidate profiles, analyses, and score history per client until formal auth is added.
-- **Privacy Guarantee:** PDF/DOCX parsing remains in the browser. Pass extracted plain text via `textoCurriculo` / `textosCertificados`; no binary resume files are persisted.
+- **JSON Payload Naming:** Portuguese `camelCase` domain names (`scoreEmpregabilidade`, `pontuacaoDetalhes`, `vagaRecomendada`), English `snake_case` infrastructure code (ADR 0009).
+- **External JWT Authentication (ADR 0004):** Persistent endpoints require `Authorization: Bearer <jwt>` verified for signature, expiry, issuer, audience, and `sub`. User IDs are never accepted from request bodies, query params, or unverified headers.
+- **Per-User Isolation:** Every repository method on user-owned data requires `owner_id`. Accessing another user's resource returns **404** (never 403).
+- **Anonymous Mode (ADR 0005):** Stateless endpoints — including `POST /api/v1/analises/` — remain publicly usable without an account. Anonymous analyses return `200 OK` with `"persistido": false` and write **nothing** to the server database.
+- **Privacy Guarantee (ADR 0006):** PDF/DOCX parsing remains in the browser. Only extracted plain text is sent via `textoCurriculo` / `textosCertificados`.
 - **Uniform Error Envelope:**
   ```json
   {
-    "erro": "dados_invalidos",
-    "mensagem": "Os dados enviados contêm erros de validação.",
-    "detalhes": {}
+    "erro": "nao_encontrado",
+    "mensagem": "Recurso não encontrado."
   }
   ```
 
@@ -77,7 +92,7 @@ python manage.py test
 
 ## API Contract (`/api/v1/`)
 
-### 1. System & Reference Catalogs
+### 1. System & Reference Catalogs (Public)
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -88,121 +103,57 @@ python manage.py test
 | `GET` | `/api/v1/referencias/recursos-estudo/?competencias=React,SQL` | Free study resources for missing skills |
 | `GET` | `/api/v1/referencias/faixas-compatibilidade/` | Compatibility bands (`agora`, `tentar`, `entrada`, `preparo`) and 15 dimension weights |
 
----
-
 ### 2. Candidates & Form Drafts
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/candidatos/?draft=true` | List candidate profiles or drafts (scoped by `X-Client-Id` when sent) |
-| `POST` | `/api/v1/candidatos/` | Create candidate profile or draft (`{ "isDraft": true, "candidato": { ... } }` or flat `Candidato`) |
-| `GET` | `/api/v1/candidatos/{id}/` | Retrieve candidate profile |
-| `PUT` / `PATCH` | `/api/v1/candidatos/{id}/` | Update candidate profile/draft |
-| `DELETE` | `/api/v1/candidatos/{id}/` | Delete candidate profile/draft |
-| `POST` | `/api/v1/candidatos/validar/` | Validate personal info, area, career objective, and links (`{ "valido": bool, "erros": {} }`) |
-
----
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/candidatos/?draft=true` | Bearer JWT | List authenticated user's candidate profiles or drafts |
+| `POST` | `/api/v1/candidatos/` | Bearer JWT | Create candidate profile or draft |
+| `GET` | `/api/v1/candidatos/{id}/` | Bearer JWT | Retrieve own candidate profile (`404` for other users) |
+| `PUT` / `PATCH` | `/api/v1/candidatos/{id}/` | Bearer JWT | Update own candidate profile/draft (`404` for other users) |
+| `DELETE` | `/api/v1/candidatos/{id}/` | Bearer JWT | Delete own candidate profile/draft (`404` for other users) |
+| `POST` | `/api/v1/candidatos/validar/` | Public | Stateless candidate form validation (`{ "valido": bool, "erros": {} }`) |
 
 ### 3. Career Analyses, Simulator, Benchmark, Suggestions & History
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/v1/analises/` | Run the full career analysis pipeline and persist report + history |
-| `GET` | `/api/v1/analises/` | List recent analyses |
-| `GET` | `/api/v1/analises/{id}/` | Retrieve complete stored report (`id` accepts UUID or `idAnalise` code) |
-| `POST` | `/api/v1/analises/{id}/reanalisar/` | Re-run analysis (optionally pass `{ "sugestaoId": "tecnologia" }` to adopt a career exploration suggestion as defined objective) |
-| `POST` | `/api/v1/analises/{id}/atualizar-vagas/` | Force-refresh jobs & market patterns for an existing analysis (bypasses 24h cache) |
-| `PATCH` | `/api/v1/analises/{id}/plano-acao/{id_plano}/` | Persist action-plan task completion (`{ "concluida": true }`) |
-| `GET` | `/api/v1/analises/{id}/benchmark/` | Compute heuristic area benchmark & percentile for an analysis |
-| `POST` | `/api/v1/analises/benchmark/` | Stateless area benchmark (`{ "analise": {...}, "area": "Tecnologia e Dados" }`) |
-| `POST` | `/api/v1/analises/simular/` | Stateless "What-If" score simulator (`scoreAtual`, `scoreSimulado`, `delta`, `pontuacaoDetalhes`) |
-| `POST` | `/api/v1/analises/sugestoes-carreira/` | Generate cautious exploration career suggestions from declared profile evidence |
-| `GET` | `/api/v1/historico/?candidatoId=` | Chronological score history (latest 12 analyses) |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/analises/` | Optional | Authenticated: runs & persists (`201`, `persistido: true`). Anonymous: runs statelessly without DB storage (`200`, `persistido: false`) |
+| `GET` | `/api/v1/analises/` | Bearer JWT | List authenticated user's recent analyses |
+| `GET` | `/api/v1/analises/{id}/` | Bearer JWT | Retrieve own stored report (`id` accepts UUID or `idAnalise`; `404` for other users) |
+| `POST` | `/api/v1/analises/{id}/reanalisar/` | Bearer JWT | Re-run own analysis (optionally adopting `sugestaoId`) |
+| `POST` | `/api/v1/analises/{id}/atualizar-vagas/` | Bearer JWT | Force-refresh jobs & market patterns for own analysis |
+| `PATCH` | `/api/v1/analises/{id}/plano-acao/{id_plano}/` | Bearer JWT | Persist action-plan task completion (`{ "concluida": true }`) |
+| `GET` | `/api/v1/analises/{id}/benchmark/` | Bearer JWT | Heuristic area benchmark & percentile for own analysis |
+| `POST` | `/api/v1/analises/benchmark/` | Public | Stateless area benchmark |
+| `POST` | `/api/v1/analises/simular/` | Public | Stateless "What-If" score simulator |
+| `POST` | `/api/v1/analises/sugestoes-carreira/` | Public | Stateless cautious exploration career suggestions |
+| `GET` | `/api/v1/historico/?candidatoId=` | Bearer JWT | Authenticated user's chronological score history (latest 12) |
 
-#### Example: `POST /api/v1/analises/` Request
+### 4. ATS & Optimized Résumé
 
-```json
-{
-  "candidato": {
-    "nome": "Ana Souza",
-    "email": "ana@example.com",
-    "telefone": "(83) 99999-0000",
-    "cidade": "João Pessoa",
-    "estado": "PB",
-    "areaInteresse": { "nome": "Tecnologia e Dados" },
-    "objetivoProfissional": {
-      "modo": "definido",
-      "opcoes": [
-        {
-          "cargoOuArea": "Desenvolvedor Front-end",
-          "nivelAlvo": "Estágio",
-          "tiposContratoAceitos": ["Estágio"],
-          "modalidadesAceitas": ["Remoto", "Híbrido"],
-          "modalidadePreferida": "Remoto"
-        }
-      ],
-      "preferenciasExploracao": { "interesses": [] }
-    },
-    "modalidadesPreferidas": ["Remoto", "Híbrido"],
-    "escolaridades": [
-      {
-        "instituicao": "UFPB",
-        "curso": "Ciência da Computação",
-        "nivel": "Superior",
-        "status": "Cursando",
-        "dataInicio": "2024-02"
-      }
-    ],
-    "experiencias": [],
-    "competencias": [
-      { "nome": "React", "tipo": "Técnica" },
-      { "nome": "TypeScript", "tipo": "Técnica" },
-      { "nome": "Comunicação", "tipo": "Comportamental" }
-    ],
-    "certificados": [],
-    "idiomas": [{ "nome": "Inglês", "nivelProficiencia": "Intermediário" }],
-    "links": [{ "tipo": "GitHub", "url": "https://github.com/anasouza" }]
-  },
-  "textoCurriculo": "Ana Souza\nana@example.com\nResumo: Estudante de Computação...",
-  "textosCertificados": {},
-  "consultarGithub": true
-}
-```
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/analises/{id}/curriculo/` | Bearer JWT | Fetch active résumé (edited or generated), `original`, `foiEditado`, and `validacao` |
+| `PUT` | `/api/v1/analises/{id}/curriculo/` | Bearer JWT | Save manual résumé edits and recalculate `atsOtimizado` + `validacao` |
+| `DELETE` | `/api/v1/analises/{id}/curriculo/` | Bearer JWT | Discard manual edits and restore generated ATS résumé |
+| `GET` | `/api/v1/analises/{id}/curriculo/comparacao/` | Bearer JWT | Section-by-section comparison and ATS score delta |
+| `POST` | `/api/v1/curriculo/ats/` | Public | Stateless 10-category ATS compatibility analysis |
+| `POST` | `/api/v1/curriculo/gerar/` | Public | Stateless optimized ATS résumé generation |
+| `POST` | `/api/v1/curriculo/validar/` | Public | Validate résumé structure |
+| `POST` | `/api/v1/curriculo/comparar/` | Public | Stateless profile vs optimized résumé comparison + ATS delta |
 
-#### Example: `POST /api/v1/analises/` Response (`201 Created`)
-
-Returns `id`, `idAnalise`, `candidato`, `analise` (Score v2 + 5 categories + `checklistPerfil` + `planoAcao`), `recomendacoes`, `padraoMercado`, `metaVagas`, `contextoExterno`, `atsAnalise`, `curriculoOtimizado`, `sugestoesCarreira`, and `tarefasConcluidas`.
-
----
-
-### 4. ATS & Optimized Resume
+### 5. Jobs Proxy, Recommendations & 15-Dimension Compatibility (Public, Quota-Protected)
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/v1/analises/{id}/curriculo/` | Fetch active resume (edited or generated), `original`, `foiEditado`, and `validacao` |
-| `PUT` | `/api/v1/analises/{id}/curriculo/` | Save manual resume edits and recalculate `atsOtimizado` + `validacao` |
-| `DELETE` | `/api/v1/analises/{id}/curriculo/` | Discard manual edits and restore the system-generated ATS resume |
-| `GET` | `/api/v1/analises/{id}/curriculo/comparacao/` | Section-by-section comparison (`Perfil cadastrado × Currículo ATS`) and ATS score delta |
-| `POST` | `/api/v1/curriculo/ats/` | Stateless 10-category ATS compatibility analysis |
-| `POST` | `/api/v1/curriculo/gerar/` | Stateless optimized ATS resume generation |
-| `POST` | `/api/v1/curriculo/validar/` | Validate resume structure (name, duplicate/empty skills, URLs) |
-| `POST` | `/api/v1/curriculo/comparar/` | Stateless profile vs optimized resume comparison + ATS delta |
-
----
-
-### 5. Jobs Proxy, Recommendations & 15-Dimension Compatibility
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/vagas/?termo=&area=&cargo=&cidade=&estado=&pais=Brasil&modalidade=&pagina=1` | Direct JSearch proxy (replaces Edge `api/vagas.ts`). Returns `vagas`, `pagina`, `fonte`, `diagnostico` with conditional `Cache-Control` (`s-maxage=86400` if non-empty, `no-store` if empty). Errors: `503 chave_ausente`, `429 cota_excedida`, `504 timeout`, `502 falha_conexao/erro_fonte_externa/resposta_invalida/falha_normalizacao`. |
-| `POST` | `/api/v1/vagas/recomendacoes/` | Aggregate jobs (JSearch + 24h DB cache + Mock fallback), filter by audience/seniority/recency/impediments, score 15-dim compatibility, and compute market patterns |
+| `GET` | `/api/v1/vagas/?termo=&area=&cargo=&cidade=&estado=&pais=Brasil&modalidade=&pagina=1` | Direct JSearch proxy with conditional `Cache-Control` and stricter throttle |
+| `POST` | `/api/v1/vagas/recomendacoes/` | Aggregate jobs (JSearch + 24h DB cache + Mock fallback), 15-dim compatibility, and market patterns |
 | `POST` | `/api/v1/vagas/compatibilidade/` | Evaluate 15-dimension compatibility for `{ "candidato": {...}, "vaga": {...} }` or `{ "candidato": {...}, "vagas": [...] }` |
 
----
-
-### 6. External Integrations
+### 6. External Integrations (Public, Stateless)
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/api/v1/integracoes/github/` | Analyze a public GitHub profile (`{ "url": "https://github.com/user" }`) |
-| `POST` | `/api/v1/integracoes/certificados/competencias/` | Detect known competencies from extracted certificate text (`{ "texto": "..." }` or `{ "textosPorCertificado": { "cert-1": "..." } }`) |
+| `POST` | `/api/v1/integracoes/certificados/competencias/` | Detect known competencies from extracted certificate text |

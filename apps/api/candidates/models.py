@@ -1,4 +1,4 @@
-"""Persistence model for candidate profiles and form drafts."""
+"""Persistence model for authenticated user candidate profiles and form drafts."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from django.db import models
 
 class CandidateProfile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    client_id = models.CharField(max_length=120, blank=True, default="", db_index=True)
+    owner_id = models.CharField(max_length=128, db_index=True)
     is_draft = models.BooleanField(default=False, db_index=True)
     nome = models.CharField(max_length=255, blank=True, default="")
     email = models.CharField(max_length=255, blank=True, default="")

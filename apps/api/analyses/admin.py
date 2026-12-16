@@ -11,8 +11,8 @@ class CareerAnalysisAdmin(admin.ModelAdmin):
         "area_nome",
         "score_empregabilidade",
         "versao_score",
-        "client_id",
+        "owner_id",
         "created_at",
     )
     list_filter = ("versao_score", "area_nome")
-    search_fields = ("analysis_code", "nome_candidato", "client_id")
+    search_fields = ("analysis_code", "nome_candidato", "owner_id")

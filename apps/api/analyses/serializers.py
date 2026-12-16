@@ -74,6 +74,7 @@ class CareerSuggestionsRequestSerializer(serializers.Serializer):
 class CareerAnalysisDetailSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(read_only=True)
     idAnalise = serializers.CharField(source="analysis_code", read_only=True)
+    persistido = serializers.SerializerMethodField()
     candidatoId = serializers.UUIDField(source="candidate_id", read_only=True, allow_null=True)
     candidato = serializers.JSONField(source="candidate_snapshot")
     contextoExterno = serializers.JSONField(source="contexto_externo")
@@ -91,6 +92,7 @@ class CareerAnalysisDetailSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "idAnalise",
+            "persistido",
             "candidatoId",
             "candidato",
             "analise",
@@ -105,6 +107,9 @@ class CareerAnalysisDetailSerializer(serializers.ModelSerializer):
             "tarefasConcluidas",
             "criadoEm",
         ]
+
+    def get_persistido(self, obj: CareerAnalysis) -> bool:
+        return True
 
     def get_curriculoOtimizado(self, obj: CareerAnalysis) -> dict[str, Any] | None:
         return obj.curriculo_editado if obj.curriculo_editado is not None else obj.curriculo_otimizado

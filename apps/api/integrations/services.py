@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from typing import Any
 
 import requests
-from django.conf import settings
 
 from core.utils import js_round, normalizar_texto
 
@@ -123,19 +122,27 @@ def _repo_qualifica_como_projeto(repo: dict[str, Any], agora: datetime) -> bool:
     return tem_descricao and tem_linguagem and tem_conteudo and dias <= DIAS_MAXIMOS_ATIVIDADE_PROJETO
 
 
-def _buscar_json_github(url: str) -> tuple[bool, int, Any]:
+def _buscar_json_github(
+    url: str,
+    *,
+    github_token: str = "",
+    timeout_seconds: int = 8,
+) -> tuple[bool, int, Any]:
     headers = {"Accept": "application/vnd.github+json"}
-    token = getattr(settings, "GITHUB_API_TOKEN", "")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    timeout = getattr(settings, "GITHUB_TIMEOUT_SECONDS", 8)
-    resp = requests.get(url, headers=headers, timeout=timeout)
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+    resp = requests.get(url, headers=headers, timeout=timeout_seconds)
     if not resp.ok:
         return False, resp.status_code, None
     return True, resp.status_code, resp.json()
 
 
-def analisar_github(url: str) -> dict[str, Any]:
+def analisar_github(
+    url: str,
+    *,
+    github_token: str = "",
+    timeout_seconds: int = 8,
+) -> dict[str, Any]:
     usuario = extrair_usuario_github(url)
     if not usuario:
         return {
@@ -151,7 +158,11 @@ def analisar_github(url: str) -> dict[str, Any]:
         }
 
     try:
-        ok_perfil, status_perfil, perfil = _buscar_json_github(f"https://api.github.com/users/{usuario}")
+        ok_perfil, status_perfil, perfil = _buscar_json_github(
+            f"https://api.github.com/users/{usuario}",
+            github_token=github_token,
+            timeout_seconds=timeout_seconds,
+        )
         if not ok_perfil:
             return {
                 "usuario": usuario,
@@ -170,9 +181,15 @@ def analisar_github(url: str) -> dict[str, Any]:
             }
 
         ok_repos, _, repos_raw = _buscar_json_github(
-            f"https://api.github.com/users/{usuario}/repos?per_page=100&sort=pushed"
+            f"https://api.github.com/users/{usuario}/repos?per_page=100&sort=pushed",
+            github_token=github_token,
+            timeout_seconds=timeout_seconds,
         )
-        ok_readme, _, _ = _buscar_json_github(f"https://api.github.com/repos/{usuario}/{usuario}")
+        ok_readme, _, _ = _buscar_json_github(
+            f"https://api.github.com/repos/{usuario}/{usuario}",
+            github_token=github_token,
+            timeout_seconds=timeout_seconds,
+        )
 
         lista_repos = [r for r in (repos_raw if ok_repos and isinstance(repos_raw, list) else []) if not r.get("fork")]
         agora = datetime.now(timezone.utc)
@@ -245,6 +262,9 @@ def coletar_contexto_externo(
     textos_certificados: dict[str, str] | None = None,
     contexto_precalculado: dict[str, Any] | None = None,
     consultar_github: bool = True,
+    *,
+    github_token: str = "",
+    timeout_seconds: int = 8,
 ) -> dict[str, Any]:
     """Collects GitHub analysis + certificate skills, honoring pre-supplied external context."""
     contexto: dict[str, Any] = dict(contexto_precalculado or {})
@@ -252,7 +272,11 @@ def coletar_contexto_externo(
     if "github" not in contexto and consultar_github:
         url_github = obter_url_github(candidato)
         if url_github:
-            contexto["github"] = analisar_github(url_github)
+            contexto["github"] = analisar_github(
+                url_github,
+                github_token=github_token,
+                timeout_seconds=timeout_seconds,
+            )
 
     comp_por_cert = dict(contexto.get("competenciasPorCertificado") or {})
     for cert_id, texto in (textos_certificados or {}).items():
