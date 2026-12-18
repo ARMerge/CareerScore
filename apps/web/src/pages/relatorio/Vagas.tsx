@@ -127,8 +127,8 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
             {totalVagasEncontradas === 0
               ? 'A fonte de vagas não retornou oportunidades para os filtros atuais nesta consulta.'
               : totalVagasRecentes === 0
-                ? `${totalVagasEncontradas} vaga${totalVagasEncontradas === 1 ? '' : 's'} foram encontradas, mas nenhuma é recente (últimos 45 dias).`
-                : `${totalVagasRecentes} vaga${totalVagasRecentes === 1 ? '' : 's'} recente${totalVagasRecentes === 1 ? '' : 's'} foram avaliadas, mas todas tinham algum impeditivo real (localização, licença, idioma ou formação obrigatória ausente).`}
+                ? `${totalVagasEncontradas} ${totalVagasEncontradas === 1 ? 'vaga foi encontrada' : 'vagas foram encontradas'}, mas nenhuma é recente (últimos 45 dias).`
+                : `${totalVagasRecentes} ${totalVagasRecentes === 1 ? 'vaga recente foi avaliada' : 'vagas recentes foram avaliadas'}, mas todas tinham algum impeditivo real (localização, licença, idioma ou formação obrigatória ausente).`}
           </p>
         </ReportCard>
       )}
