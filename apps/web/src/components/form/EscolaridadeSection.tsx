@@ -1,3 +1,5 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Escolaridade, TipoFormacao } from '../../types/models'
 import { StatusCurso } from '../../types/enums'
 import { Input } from '../ui/Input'
@@ -6,12 +8,6 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { DateInput } from './DateInput'
 
-interface Props {
-  escolaridades: Escolaridade[]
-  adicionar: () => void
-  atualizar: (id: string, patch: Partial<Escolaridade>) => void
-  remover: (id: string) => void
-}
 
 const opcoesStatus = Object.values(StatusCurso).map((v) => ({ value: v, label: v }))
 const opcoesTipoFormacao: Array<{ value: TipoFormacao; label: string }> = [
@@ -41,7 +37,11 @@ function rotuloCurso(tipo?: TipoFormacao): string {
   return 'Nome do curso'
 }
 
-export function EscolaridadeSection({ escolaridades, adicionar, atualizar, remover }: Props) {
+export function EscolaridadeSection({ candidato, onChange }: SecaoProps) {
+  const escolaridades = candidato.escolaridades
+  const adicionar = () => onChange(ops.adicionarEscolaridade())
+  const atualizar = (id: string, patch: Partial<Escolaridade>) => onChange(ops.atualizarEscolaridade(id, patch))
+  const remover = (id: string) => onChange(ops.removerEscolaridade(id))
   return (
     <div className="flex flex-col gap-4">
       {escolaridades.length === 0 && (

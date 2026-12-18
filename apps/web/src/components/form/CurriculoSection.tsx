@@ -1,14 +1,13 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import { useRef } from 'react'
-import type { Curriculo } from '../../types/models'
 
-interface Props {
-  curriculo?: Curriculo
-  definirCurriculo: (arquivo: File) => void
-  removerCurriculo: () => void
-  erro?: string | null
-}
 
-export function CurriculoSection({ curriculo, definirCurriculo, removerCurriculo, erro }: Props) {
+export function CurriculoSection({ candidato, onChange, erros }: SecaoProps) {
+  const curriculo = candidato.curriculo
+  const definirCurriculo = (arquivo: File) => onChange(ops.definirCurriculo(arquivo))
+  const removerCurriculo = () => onChange(ops.removerCurriculo())
+  const erro = erros.curriculo
   const inputRef = useRef<HTMLInputElement>(null)
 
   function tratarArquivo(arquivo: File | undefined) {

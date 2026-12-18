@@ -1,19 +1,19 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Idioma } from '../../types/models'
 import { NivelProficiencia } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
 import { Button } from '../ui/Button'
 
-interface Props {
-  idiomas: Idioma[]
-  adicionar: (nome?: string) => void
-  atualizar: (id: string, patch: Partial<Idioma>) => void
-  remover: (id: string) => void
-}
 
 const opcoesNivel = Object.values(NivelProficiencia).map((v) => ({ value: v, label: v }))
 
-export function IdiomasSection({ idiomas, adicionar, atualizar, remover }: Props) {
+export function IdiomasSection({ candidato, onChange }: SecaoProps) {
+  const idiomas = candidato.idiomas
+  const adicionar = (nome?: string) => onChange(ops.adicionarIdioma(nome))
+  const atualizar = (id: string, patch: Partial<Idioma>) => onChange(ops.atualizarIdioma(id, patch))
+  const remover = (id: string) => onChange(ops.removerIdioma(id))
   function separarIdiomas(id: string, valor: string) {
     const partes = valor.split(',').map((item) => item.trim()).filter(Boolean)
     if (partes.length <= 1) return

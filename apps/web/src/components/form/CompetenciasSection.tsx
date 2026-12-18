@@ -1,16 +1,12 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import { useState } from 'react'
 import type { Competencia } from '../../types/models'
-import { NomeArea, TipoCompetencia } from '../../types/enums'
+import { TipoCompetencia } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { competenciasReferenciaPorArea } from '../../data/competenciasReferencia'
 
-interface Props {
-  competencias: Competencia[]
-  areaInteresse: NomeArea
-  adicionar: (nome: string, tipo: TipoCompetencia) => void
-  remover: (id: string) => void
-}
 
 const sugestoesComportamentais = [
   'Comunicação',
@@ -82,7 +78,11 @@ function ListaTags({
   )
 }
 
-export function CompetenciasSection({ competencias, areaInteresse, adicionar, remover }: Props) {
+export function CompetenciasSection({ candidato, onChange }: SecaoProps) {
+  const competencias = candidato.competencias
+  const areaInteresse = candidato.areaInteresse.nome
+  const adicionar = (nome: string, tipo: TipoCompetencia) => onChange(ops.adicionarCompetencia(nome, tipo))
+  const remover = (id: string) => onChange(ops.removerCompetencia(id))
   const [tecnica, setTecnica] = useState('')
   const [comportamental, setComportamental] = useState('')
 

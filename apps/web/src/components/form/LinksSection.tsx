@@ -1,18 +1,11 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Candidato, LinkProfissional } from '../../types/models'
 import { NomeArea, TipoLink } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
 import { Button } from '../ui/Button'
-import type { ErrosValidacao } from '../../services/validationService'
 
-interface Props {
-  areaInteresse: Candidato['areaInteresse']
-  links: LinkProfissional[]
-  adicionar: () => void
-  atualizar: (id: string, patch: Partial<LinkProfissional>) => void
-  remover: (id: string) => void
-  erros: ErrosValidacao
-}
 
 const opcoesTipo = Object.values(TipoLink).map((v) => ({ value: v, label: v }))
 
@@ -34,7 +27,11 @@ function obterOrientacaoLinks(areaInteresse: Candidato['areaInteresse']): string
   return 'Adicione LinkedIn e um portfólio/link profissional que comprove sua trajetória na área.'
 }
 
-export function LinksSection({ areaInteresse, links, adicionar, atualizar, remover, erros }: Props) {
+export function LinksSection({ candidato, onChange, erros }: SecaoProps) {
+  const { areaInteresse, links } = candidato
+  const adicionar = () => onChange(ops.adicionarLink())
+  const atualizar = (id: string, patch: Partial<LinkProfissional>) => onChange(ops.atualizarLink(id, patch))
+  const remover = (id: string) => onChange(ops.removerLink(id))
   const podeAdicionar = links.length < Object.values(TipoLink).length
 
   return (

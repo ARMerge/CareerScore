@@ -1,3 +1,5 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type {
   Candidato,
   ModoObjetivoProfissional,
@@ -8,15 +10,9 @@ import type {
 import { Modalidade } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
-import type { ErrosValidacao } from '../../services/validationService'
 import { contratosAoAlterarNivel, contratosVisiveisParaNivel } from '../../services/objetivoContratoService'
 import { ajustarModalidadePreferida } from '../../services/modalidadePreferenciaService'
 
-interface Props {
-  candidato: Candidato
-  atualizarCampo: <K extends keyof Candidato>(campo: K, valor: Candidato[K]) => void
-  erros: ErrosValidacao
-}
 
 const niveis: NivelSenioridadeAlvo[] = [
   'Aprendiz',
@@ -62,7 +58,9 @@ function criarOpcao(indice: number): OpcaoObjetivoProfissional {
   }
 }
 
-export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }: Props) {
+export function ObjetivoProfissionalSection({ candidato, onChange, erros }: SecaoProps) {
+  const atualizarCampo = <K extends keyof Candidato>(campo: K, valor: Candidato[K]) =>
+    onChange(ops.atualizarCampo(campo, valor))
   const objetivo = candidato.objetivoProfissional
 
   const atualizarObjetivo = (patch: Partial<typeof objetivo>) => {

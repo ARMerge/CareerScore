@@ -6,7 +6,7 @@ import { criarCandidatoBase } from '../../test/fixtures'
 describe('DadosPessoaisSection', () => {
   it('nao renderiza o campo nivel de experiencia na primeira etapa', () => {
     const html = renderToStaticMarkup(
-      <DadosPessoaisSection candidato={criarCandidatoBase()} atualizarCampo={vi.fn()} erros={{}} />,
+      <DadosPessoaisSection candidato={criarCandidatoBase()} onChange={vi.fn()} erros={{}} />,
     )
 
     expect(html).toContain('Nome completo')

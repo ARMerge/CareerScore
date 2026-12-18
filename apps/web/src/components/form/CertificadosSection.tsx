@@ -1,26 +1,19 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Certificado } from '../../types/models'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { Input } from '../ui/Input'
 import { DateInput } from './DateInput'
 
-interface Props {
-  certificados: Certificado[]
-  adicionar: (titulo?: string) => void
-  atualizar: (id: string, patch: Partial<Certificado>) => void
-  remover: (id: string) => void
-  definirArquivo: (id: string, arquivo: File) => void
-  removerArquivo: (id: string) => void
-}
 
-export function CertificadosSection({
-  certificados,
-  adicionar,
-  atualizar,
-  remover,
-  definirArquivo,
-  removerArquivo,
-}: Props) {
+export function CertificadosSection({ candidato, onChange }: SecaoProps) {
+  const certificados = candidato.certificados
+  const adicionar = (titulo?: string) => onChange(ops.adicionarCertificado(titulo))
+  const atualizar = (id: string, patch: Partial<Certificado>) => onChange(ops.atualizarCertificado(id, patch))
+  const remover = (id: string) => onChange(ops.removerCertificado(id))
+  const definirArquivo = (id: string, arquivo: File) => onChange(ops.definirArquivoCertificado(id, arquivo))
+  const removerArquivo = (id: string) => onChange(ops.removerArquivoCertificado(id))
   function separarTitulo(id: string, valor: string) {
     const partes = valor.split(',').map((item) => item.trim()).filter(Boolean)
     if (partes.length <= 1) return

@@ -1,3 +1,5 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { ExperienciaProfissional } from '../../types/models'
 import { Input } from '../ui/Input'
 import { TextArea } from '../ui/TextArea'
@@ -5,14 +7,12 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { DateInput } from './DateInput'
 
-interface Props {
-  experiencias: ExperienciaProfissional[]
-  adicionar: () => void
-  atualizar: (id: string, patch: Partial<ExperienciaProfissional>) => void
-  remover: (id: string) => void
-}
 
-export function ExperienciaSection({ experiencias, adicionar, atualizar, remover }: Props) {
+export function ExperienciaSection({ candidato, onChange }: SecaoProps) {
+  const experiencias = candidato.experiencias
+  const adicionar = () => onChange(ops.adicionarExperiencia())
+  const atualizar = (id: string, patch: Partial<ExperienciaProfissional>) => onChange(ops.atualizarExperiencia(id, patch))
+  const remover = (id: string) => onChange(ops.removerExperiencia(id))
   return (
     <div className="flex flex-col gap-4">
       {experiencias.length === 0 && (
