@@ -11,7 +11,7 @@ interface ReportCardProps {
 export function ReportCard({ title, children, className = '' }: ReportCardProps) {
   return (
     <Card className={`rounded-xl p-5 ${className}`}>
-      <h2 className="mb-4 font-display text-base font-semibold text-[var(--color-ink)]">{title}</h2>
+      <h2 className="mb-4 font-display text-lg font-bold text-[var(--color-ink)]">{title}</h2>
       {children}
     </Card>
   )

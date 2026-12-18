@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { exportService } from '../../services/exportService'
 
@@ -9,6 +10,7 @@ import { exportService } from '../../services/exportService'
 export function ExportarPdfButton() {
   return (
     <Button variant="secondary" onClick={() => exportService.imprimirRelatorio()}>
+      <Download className="size-4 shrink-0" aria-hidden="true" />
       Exportar PDF
     </Button>
   )

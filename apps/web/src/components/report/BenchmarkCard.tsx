@@ -14,6 +14,16 @@ export function BenchmarkCard({ analise, area }: BenchmarkCardProps) {
 
   return (
     <div>
+      <div className="mb-3 flex gap-8">
+        <div>
+          <p className="font-display text-3xl font-bold text-primary-bright">{analise.scoreEmpregabilidade}</p>
+          <p className="text-xs text-muted">você</p>
+        </div>
+        <div>
+          <p className="font-display text-3xl font-bold">{benchmark.mediaArea}</p>
+          <p className="text-xs text-muted">referência da área</p>
+        </div>
+      </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Badge tone={acima ? 'high' : 'mid'}>
           {acima ? '+' : ''}
@@ -26,16 +36,6 @@ export function BenchmarkCard({ analise, area }: BenchmarkCardProps) {
         simulados da área. A categoria mais forte contra essa referência é {benchmark.categoriaMaisForte.label}.
       </p>
       <p className="mt-2 text-xs text-[var(--color-muted)]">{benchmark.observacao}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <p className="text-xs text-[var(--color-muted)]">Você</p>
-          <p className="font-mono text-2xl font-semibold text-[var(--color-ink)]">{analise.scoreEmpregabilidade}</p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--color-muted)]">Referência da área</p>
-          <p className="font-mono text-2xl font-semibold text-[var(--color-ink)]">{benchmark.mediaArea}</p>
-        </div>
-      </div>
     </div>
   )
 }

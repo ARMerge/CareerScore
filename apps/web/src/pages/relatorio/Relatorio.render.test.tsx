@@ -176,7 +176,7 @@ describe('telas do relatório', () => {
     expect(html).toContain('A fonte real respondeu, mas não encontrou vagas para esta busca')
     expect(html).toContain('a fonte real respondeu, mas não encontrou vagas para os filtros atuais')
     expect(html).not.toContain('nenhuma fonte real de vagas está conectada ainda')
-    expect(html).not.toContain('Ver vaga')
+    expect(html).not.toMatch(/Ver vaga\b/)
     expect(html).not.toContain('Candidatar agora')
   })
 

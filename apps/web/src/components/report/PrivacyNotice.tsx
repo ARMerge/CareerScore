@@ -6,7 +6,7 @@ import { DialogoPrivacidade } from '../DialogoPrivacidade'
 export function PrivacyNotice() {
   const [aberto, setAberto] = useState(false)
   return (
-    <div className="print:hidden">
+    <div className="mt-6 border-t border-line-soft pt-4 print:hidden">
       <p className="text-xs font-semibold text-ink-soft">Privacidade</p>
       <p className="mt-1 text-xs text-muted">
         {resumoPrivacidade}{' '}

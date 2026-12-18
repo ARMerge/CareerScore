@@ -1,3 +1,7 @@
+import { Link } from 'react-router'
+import { Badge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { ScoreAnel } from '../../components/ui/ScoreAnel'
 import type { ItemChecklistPerfil, ResultadoProcessamento } from '../../types/models'
 import { useAnalise } from '../../hooks/useAnalise'
 import { ReportCard } from '../../components/report/ReportCard'
@@ -25,11 +29,11 @@ const rotuloStatusChecklist: Record<ItemChecklistPerfil['status'], string> = {
   nao_aplicavel: 'Não se aplica',
 }
 
-const classeStatusChecklist: Record<ItemChecklistPerfil['status'], string> = {
-  atendido: 'border-score-high/25 bg-score-high/10 text-[var(--color-score-high)]',
-  pendente: 'border-score-low/25 bg-score-low/10 text-[var(--color-score-low)]',
-  opcional: 'border-primary/25 bg-primary/10 text-[var(--color-primary)]',
-  nao_aplicavel: 'border-[var(--color-line)] bg-[var(--color-well)] text-[var(--color-muted)]',
+const tomStatusChecklist: Record<ItemChecklistPerfil['status'], 'high' | 'mid' | 'neutral'> = {
+  atendido: 'high',
+  pendente: 'mid',
+  opcional: 'neutral',
+  nao_aplicavel: 'neutral',
 }
 
 function obterLink(candidato: ResultadoProcessamento['candidato'], tipo: string): string | undefined {
@@ -68,119 +72,146 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
   const nivelAtual = rotuloNivelAtual(candidato)
   const objetivoPrincipal = obterRotuloObjetivo(candidato)
 
+  const links = [
+    { rotulo: 'GitHub', url: github },
+    { rotulo: 'LinkedIn', url: linkedin },
+    { rotulo: 'Portfólio', url: portfolio },
+  ].filter((link) => link.url)
+  const etiquetas = [
+    objetivoPrincipal,
+    candidato.areaInteresse.nome,
+    `Nível atual inferido: ${nivelAtual}`,
+    [candidato.cidade, candidato.estado].filter(Boolean).join(', '),
+  ].filter(Boolean)
+  const checklist = analise.checklistPerfil ?? []
+  const obrigatorios = checklist.filter((c) => c.importancia === 'obrigatorio')
+
   return (
-    <div className="grid grid-cols-1 gap-5">
-      <div className="rounded-xl border border-line-soft bg-canvas-raised p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-full border border-[var(--color-line)] bg-canvas-elevated px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary-bright)]">
-            Agente de carreira - relatório personalizado
-          </span>
-          <div className="flex flex-wrap gap-3 print:hidden">
-            <ExportarPdfButton />
+    <div className="grid grid-cols-1 gap-6">
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Agente de carreira · relatório personalizado
+          </p>
+          <div className="flex flex-wrap gap-2 print:hidden">
             <Button variant="secondary" onClick={reanalisar}>
               Recalcular análise
             </Button>
+            <ExportarPdfButton />
             <Button variant="ghost" onClick={reiniciar}>
               Nova análise
             </Button>
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px] lg:items-end">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-              Relatório de {candidato.nome || 'candidato'} · gerado em {formatarDataAnalise(analise.dataAnalise)}
-            </p>
-            <h2 className="mt-1 font-display text-4xl font-semibold tracking-tight text-[var(--color-ink)]">
-              Sua análise de carreira
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-soft)]">
-              {analise.resumoProfissional}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {objetivoPrincipal && (
-                <span className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary-bright)]">
-                  {objetivoPrincipal}
-                </span>
-              )}
-              <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
-                {candidato.areaInteresse.nome}
-              </span>
-              <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
-                Nível atual inferido: {nivelAtual}
-              </span>
-              <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
-                {candidato.cidade}, {candidato.estado}
-              </span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {github && <a className="text-xs font-medium text-[var(--color-primary-bright)] hover:underline" href={github} target="_blank" rel="noreferrer">GitHub</a>}
-              {linkedin && <a className="text-xs font-medium text-[var(--color-primary-bright)] hover:underline" href={linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-              {portfolio && <a className="text-xs font-medium text-[var(--color-primary-bright)] hover:underline" href={portfolio} target="_blank" rel="noreferrer">Portfolio</a>}
+        <p className="mt-4 text-xs text-muted">
+          Relatório de {candidato.nome || 'candidato'} · gerado em {formatarDataAnalise(analise.dataAnalise)}
+        </p>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">Sua análise de carreira</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">{analise.resumoProfissional}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {etiquetas.map((etiqueta) => (
+            <Badge key={etiqueta}>{etiqueta}</Badge>
+          ))}
+        </div>
+        {links.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-4 text-sm">
+            {links.map((link) => (
+              <a key={link.rotulo} className="text-primary-bright hover:underline" href={link.url} target="_blank" rel="noreferrer">
+                {link.rotulo} ↗
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-6 grid gap-6 border-t border-line-soft pt-6 sm:grid-cols-2">
+          <div className="flex items-center gap-5">
+            <ScoreAnel
+              valor={analise.scoreEmpregabilidade}
+              descricao={`Score ${analise.scoreEmpregabilidade} de 100`}
+              legenda="de 100"
+              className="size-28 shrink-0"
+            />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Pontuação global</p>
+              <p className="mt-2 text-sm text-ink-soft">Mostra o quanto seu perfil comprova o que as vagas pedem.</p>
             </div>
           </div>
-
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-well)]/80 p-5">
-            <div className="flex items-center gap-5">
-              <div>
-                <p className="font-mono text-6xl font-black leading-none text-[var(--color-primary)]">
-                  {analise.scoreEmpregabilidade}
-                </p>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">Pontuação global</p>
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-[var(--color-ink)]">
-                  {recomendacoes.length} vaga{recomendacoes.length === 1 ? '' : 's'} recomendada{recomendacoes.length === 1 ? '' : 's'}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
-                  Apenas oportunidades abertas, recentes, na modalidade escolhida e coerentes com seu nível.
-                </p>
-              </div>
-            </div>
+          <div>
+            <p className="font-display text-xl font-bold">
+              {recomendacoes.length} vaga{recomendacoes.length === 1 ? '' : 's'} recomendada{recomendacoes.length === 1 ? '' : 's'}
+            </p>
+            <p className="mt-2 text-sm text-ink-soft">
+              Apenas oportunidades abertas, recentes, na modalidade escolhida e coerentes com seu nível.
+            </p>
+            <Link to="/vagas" className="mt-3 inline-block text-sm font-semibold text-primary-bright hover:underline print:hidden">
+              Ver vagas
+            </Link>
           </div>
         </div>
-      </div>
 
-      <PrivacyNotice />
+        <PrivacyNotice />
+      </Card>
 
-      <section className="grid items-start gap-5 lg:grid-cols-2">
-        <ReportCard title="Como o score foi montado">
+      <section className="grid items-start gap-6 lg:grid-cols-12">
+        <ReportCard title="Como o score foi montado" className="lg:col-span-7">
           <ScoreBreakdownChart detalhes={analise.pontuacaoDetalhes} />
         </ReportCard>
-        <ReportCard title="Histórico do score">
-          <ScoreHistoryChart historico={historico} />
+        <div className="grid gap-6 lg:col-span-5">
+          <ReportCard title="Benchmark da área">
+            <BenchmarkCard analise={analise} area={candidato.areaInteresse.nome} />
+          </ReportCard>
+          <ReportCard title="Histórico do score">
+            <ScoreHistoryChart historico={historico} />
+          </ReportCard>
+        </div>
+      </section>
+
+      <section className="grid items-start gap-6 lg:grid-cols-2">
+        <ReportCard title="Pontos fortes">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
+            {analise.pontosFortes.map((ponto) => (
+              <li key={ponto}>{ponto}</li>
+            ))}
+          </ul>
         </ReportCard>
-        <ReportCard title="Benchmark da área">
-          <BenchmarkCard analise={analise} area={candidato.areaInteresse.nome} />
-        </ReportCard>
-        <ReportCard title="Simulador e se" className="print:hidden">
-          <ScoreSimulator candidato={candidato} scoreAtual={analise.scoreEmpregabilidade} />
+        <ReportCard title="Pontos de melhoria">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
+            {analise.pontosMelhorar.map((ponto) => (
+              <li key={ponto}>{ponto}</li>
+            ))}
+          </ul>
         </ReportCard>
       </section>
 
-      {analise.checklistPerfil && analise.checklistPerfil.length > 0 && (
-        <ReportCard title="Checklist do perfil">
-          <div className="grid gap-3 lg:grid-cols-2">
-            {analise.checklistPerfil.map((item) => (
-              <div key={item.id} className="rounded-lg bg-[var(--color-well)] p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-[var(--color-ink)]">{item.titulo}</h3>
-                    <p className="mt-1 text-xs text-[var(--color-muted)]">
-                      {rotuloImportanciaChecklist[item.importancia]}
-                    </p>
-                  </div>
-                  <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${classeStatusChecklist[item.status]}`}>
-                    {rotuloStatusChecklist[item.status]}
-                  </span>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">{item.explicacao}</p>
-                {item.impacto && <p className="mt-2 text-xs text-[var(--color-muted)]">{item.impacto}</p>}
-              </div>
+      <section className="grid items-start gap-6 lg:grid-cols-2">
+        <ReportCard title="Sugestões para o currículo">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
+            {analise.sugestoesCurriculo.map((ponto) => (
+              <li key={ponto}>{ponto}</li>
             ))}
-          </div>
+          </ul>
         </ReportCard>
-      )}
+        <ReportCard title="Competências faltantes">
+          <div className="flex flex-wrap gap-2">
+            {analise.competenciasFaltantes.length === 0 ? (
+              <Badge tone="high">Nenhuma lacuna crítica identificada.</Badge>
+            ) : (
+              analise.competenciasFaltantes.map((competencia) => (
+                <Badge key={competencia} tone="mid">
+                  {competencia}
+                </Badge>
+              ))
+            )}
+          </div>
+          <Link
+            to="/plano"
+            className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-button-line px-4 py-2 text-sm font-semibold hover:border-button-line-hover hover:bg-canvas-elevated print:hidden"
+          >
+            Ver como desenvolver
+          </Link>
+        </ReportCard>
+      </section>
 
       {resultado.contextoExterno?.github && (
         <ReportCard title="Análise real do GitHub">
@@ -233,53 +264,14 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
         </ReportCard>
       )}
 
-      <section className="grid items-start gap-5 lg:grid-cols-2">
-        <ReportCard title="Pontos fortes">
-          <ul className="grid gap-3">
-            {analise.pontosFortes.map((ponto) => (
-              <li key={ponto} className="rounded-lg bg-[var(--color-well)] p-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">
-                <span className="mr-2 font-semibold text-[var(--color-score-high)]">OK</span>
-                {ponto}
-              </li>
-            ))}
-          </ul>
-        </ReportCard>
-        <ReportCard title="Pontos de melhoria">
-          <ul className="grid gap-3">
-            {analise.pontosMelhorar.map((ponto) => (
-              <li key={ponto} className="rounded-lg bg-[var(--color-well)] p-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">
-                <span className="mr-2 font-semibold text-[var(--color-score-mid)]">!</span>
-                {ponto}
-              </li>
-            ))}
-          </ul>
-        </ReportCard>
-      </section>
-
-      <section>
-        <ReportCard title="Competências faltantes">
-          {analise.competenciasFaltantes.length === 0 ? (
-            <p className="text-sm text-[var(--color-muted)]">Nenhuma lacuna crítica identificada.</p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {analise.competenciasFaltantes.map((competencia) => (
-                <span key={competencia} className="rounded-full bg-[var(--color-score-mid-soft)] px-3 py-1 text-xs font-medium text-[var(--color-score-mid)]">
-                  {competencia}
-                </span>
-              ))}
-            </div>
-          )}
-        </ReportCard>
-      </section>
-
       {certificados.length > 0 && (
         <ReportCard title="Certificados e cursos">
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div>
             {certificados.map((certificado) => {
               const competenciasDetectadas =
                 resultado.contextoExterno?.competenciasPorCertificado?.[certificado.idCertificado] ?? []
               return (
-                <div key={certificado.idCertificado} className="rounded-lg bg-[var(--color-well)] p-4">
+                <div key={certificado.idCertificado} className="border-t border-line-soft py-3">
                   <p className="text-sm font-semibold text-[var(--color-ink)]">
                     {certificado.titulo || 'Certificado sem título'}
                   </p>
@@ -313,14 +305,31 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
         </ReportCard>
       )}
 
-      <ReportCard title="Sugestões para o currículo">
-        <ul className="grid gap-2">
-          {analise.sugestoesCurriculo.map((sugestao) => (
-            <li key={sugestao} className="text-sm leading-relaxed text-[var(--color-ink-soft)]">
-              {sugestao}
-            </li>
+      {checklist.length > 0 && (
+        <ReportCard title="Checklist do perfil">
+          {obrigatorios.length > 0 && (
+            <p className="-mt-3 mb-3 text-xs text-muted">
+              Obrigatórios: {obrigatorios.filter((c) => c.status === 'atendido').length} de {obrigatorios.length}
+            </p>
+          )}
+          {checklist.map((item) => (
+            <div key={item.id} className="border-t border-line-soft py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold">{item.titulo}</h3>
+                {rotuloImportanciaChecklist[item.importancia] !== rotuloStatusChecklist[item.status] && (
+                  <Badge>{rotuloImportanciaChecklist[item.importancia]}</Badge>
+                )}
+                <Badge tone={tomStatusChecklist[item.status]}>{rotuloStatusChecklist[item.status]}</Badge>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{item.explicacao}</p>
+              {item.impacto && <p className="mt-1 text-xs text-muted">{item.impacto}</p>}
+            </div>
           ))}
-        </ul>
+        </ReportCard>
+      )}
+
+      <ReportCard title="Simulador e se" className="print:hidden">
+        <ScoreSimulator candidato={candidato} scoreAtual={analise.scoreEmpregabilidade} />
       </ReportCard>
     </div>
   )

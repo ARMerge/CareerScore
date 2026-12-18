@@ -1,9 +1,12 @@
 import type { PontuacaoDetalhes } from '../../types/models'
+import { tomDaNota } from '../ui/tomDaNota'
 import { categoriasPontuacao } from '../../services/benchmarkService'
+
+const barra = { high: 'bg-score-high', mid: 'bg-score-mid', low: 'bg-score-low' }
 
 export function ScoreBreakdownChart({ detalhes }: { detalhes: PontuacaoDetalhes }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
       {categoriasPontuacao.map((categoria) => {
         const detalhe = detalhes[categoria.chave]
         const valor = detalhe?.pontos ?? 0
@@ -11,16 +14,16 @@ export function ScoreBreakdownChart({ detalhes }: { detalhes: PontuacaoDetalhes 
         const percentual = Math.min(100, Math.round((valor / maximo) * 100))
 
         return (
-          <div key={categoria.chave} className="rounded-lg bg-[var(--color-well)] p-3">
-            <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-              <span className="font-medium text-[var(--color-ink-soft)]">{detalhe?.titulo ?? categoria.label}</span>
-              <span className="font-mono text-[var(--color-muted)]">
-                {valor}/{maximo}
+          <div key={categoria.chave} className="border-t border-line-soft py-3">
+            <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+              <span className="font-semibold">{detalhe?.titulo ?? categoria.label}</span>
+              <span className="tabular-nums">
+                {valor} de {maximo}
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-[var(--color-line-soft)]">
               <div
-                className="h-full rounded-full bg-[var(--color-primary)]"
+                className={`h-full rounded-full ${barra[tomDaNota(percentual)]}`}
                 style={{ width: `${percentual}%` }}
               />
             </div>
