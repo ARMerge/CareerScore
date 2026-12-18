@@ -11,6 +11,8 @@ export interface Analise {
   atualizarVagas: () => Promise<void>
   reanalisar: () => void
   escolherSugestao: (sugestao: SugestaoCarreira) => void
+  /** Descarta a análise em andamento: nada do que ainda chegar altera a tela ou o que está salvo. */
+  cancelarProcessamento: () => void
   reiniciar: () => void
 }
 

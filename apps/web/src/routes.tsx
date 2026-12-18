@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
 import { itensNavegacao } from './config/navegacao'
@@ -30,11 +30,14 @@ function Perfil() {
 }
 
 function Processando() {
-  const { candidato, finalizarProcessamento } = useAnalise()
+  const { candidato, finalizarProcessamento, cancelarProcessamento } = useAnalise()
   // A tela reinicia o cronômetro se a função mudar; por isso ela é estável.
   const finalizarRef = useRef(finalizarProcessamento)
   finalizarRef.current = finalizarProcessamento
   const finalizar = useCallback(() => void finalizarRef.current(), [])
+
+  // Sair da tela, por qualquer caminho, cancela a análise em andamento.
+  useEffect(() => cancelarProcessamento, [cancelarProcessamento])
 
   if (!candidato) return <Navigate to="/perfil" replace />
   return <ProcessingPage onFinalizado={finalizar} />

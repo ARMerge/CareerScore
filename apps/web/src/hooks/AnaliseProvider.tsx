@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Candidato, ResultadoProcessamento, SugestaoCarreira } from '../types/models'
 import { AnaliseContext } from './useAnalise'
@@ -113,6 +113,10 @@ export function AnaliseProvider({ children, resultadoInicial = null }: AnalisePr
     processar(atualizado)
   }
 
+  const cancelarProcessamento = useCallback(() => {
+    execucaoRef.current += 1
+  }, [])
+
   function reiniciar() {
     execucaoRef.current += 1
     setCandidato(null)
@@ -131,6 +135,7 @@ export function AnaliseProvider({ children, resultadoInicial = null }: AnalisePr
         atualizarVagas,
         reanalisar,
         escolherSugestao,
+        cancelarProcessamento,
         reiniciar,
       }}
     >
