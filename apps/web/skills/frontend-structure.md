@@ -31,9 +31,9 @@ Check: `grep -rn "from '../components" src/services` and the same for `react` in
 | Open/closed | Lists that grow are data, not `if` chains: navigation items, form sections, report screens and tabs are arrays of entries. Adding one means adding an entry and a file, not editing the shell. |
 | Liskov | Components with the same role share one props contract. Every form section takes `{ candidato, onChange, erros }`; every report screen takes `{ resultado }`. Any of them can be swapped in the registry without special cases. |
 | Interface segregation | Leaf components receive only what they use (`Pick<Candidato, 'nome' \| 'email'>`), not the whole `Candidato` or `ResultadoProcessamento`. |
-| Dependency inversion | Where a backend will replace something, the UI depends on a small interface, not on the implementation. Today: `PerfilStorage` (implemented over `localStorage`). When the API arrives, only the adapter changes. |
+| Dependency inversion | Where a backend will replace something, the UI depends on a small interface, not on the implementation. A storage interface (`PerfilStorage`) is created only when persistence is added, not now. |
 
-Do not add an interface or abstraction before a second implementation is plausible. Storage is the exception because the API is already planned.
+Do not add an interface or abstraction before a second implementation is plausible. That includes storage.
 
 ## Folders
 
@@ -74,7 +74,7 @@ Not allowed without a written reason in the PR: `features/`, `context/`, `store/
 
 **A navigation item:** one entry in `config/navegacao.ts`. The sidebar and the mobile drawer render from it.
 
-**A storage backend** (API instead of the browser): implement `PerfilStorage` and swap it where `usePerfil` is created. Screens and components do not change.
+**A storage backend** (API instead of the browser): when persistence is added, define `PerfilStorage` then, implement it and use it where `usePerfil` is created. Screens and components do not change.
 
 **A design token:** add it to `@theme`, then use the variable. Never copy the value into a component.
 
