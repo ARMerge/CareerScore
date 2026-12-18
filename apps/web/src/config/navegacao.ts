@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Briefcase, ChartColumn, Compass, FileText, UserCheck, type LucideIcon } from 'lucide-react'
+import { Briefcase, ChartColumn, Compass, FileText, LayoutGrid, UserCheck, type LucideIcon } from 'lucide-react'
 import type { ResultadoProcessamento } from '../types/models'
 import { Analise } from '../pages/relatorio/Analise'
 import { Vagas } from '../pages/relatorio/Vagas'
@@ -7,9 +7,9 @@ import { Plano } from '../pages/relatorio/Plano'
 import { Curriculo } from '../pages/relatorio/Curriculo'
 
 export interface ItemNavegacao {
-  id: 'perfil' | 'analise' | 'vagas' | 'plano' | 'curriculo'
+  id: 'inicio' | 'perfil' | 'analise' | 'vagas' | 'plano' | 'curriculo'
   rotulo: string
-  grupo: 'Seu perfil' | 'Análise e oportunidades'
+  grupo: 'Começo' | 'Seu perfil' | 'Análise e oportunidades'
   rota: string
   icone: LucideIcon
   /** Só nas telas do relatório. */
@@ -23,6 +23,14 @@ export interface ItemNavegacao {
 
 /** Menu e telas do relatório. Para adicionar uma tela, acrescente uma entrada aqui. */
 export const itensNavegacao: ItemNavegacao[] = [
+  {
+    id: 'inicio',
+    rotulo: 'Início',
+    grupo: 'Começo',
+    rota: '/inicio',
+    icone: LayoutGrid,
+    proximo: { rota: '/analise', rotulo: 'Ver minha análise', texto: 'Entenda como o score foi montado.' },
+  },
   { id: 'perfil', rotulo: 'Meu perfil', grupo: 'Seu perfil', rota: '/perfil', icone: UserCheck },
   {
     id: 'analise',

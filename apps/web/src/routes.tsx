@@ -5,6 +5,7 @@ import { itensNavegacao } from './config/navegacao'
 import { useAnalise } from './hooks/useAnalise'
 import { usePerfil } from './hooks/usePerfil'
 import { FormPage } from './pages/FormPage'
+import { InicioPage } from './pages/InicioPage'
 import { LandingPage } from './pages/LandingPage'
 import { ProcessingPage } from './pages/ProcessingPage'
 import { RelatorioLayout } from './pages/relatorio/RelatorioLayout'
@@ -48,6 +49,7 @@ export function Rotas() {
     <Routes>
       <Route index element={<Inicial />} />
       <Route element={<AppShell />}>
+        <Route path="inicio" element={<InicioPage />} />
         <Route path="processando" element={<Processando />} />
         <Route path="perfil/:aba?" element={<Perfil />} />
         <Route element={<RelatorioLayout />}>
