@@ -17,10 +17,10 @@ export function Select({ label, error, options, placeholder, id, className = '',
       )}
       <select
         id={id}
-        className={`rounded-lg border bg-[var(--color-canvas-raised)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]
+        className={`rounded-lg border bg-canvas px-3 py-2.5 text-sm text-[var(--color-ink)]
           outline-none transition-colors focus:border-[var(--color-primary)] focus:ring-2
           focus:ring-[var(--color-primary-soft)]
-          ${error ? 'border-[var(--color-score-low)]' : 'border-[var(--color-line)]'} ${className}`}
+          ${error ? 'border-[var(--color-score-low)]' : 'border-field'} ${className}`}
         aria-invalid={!!error}
         {...props}
       >

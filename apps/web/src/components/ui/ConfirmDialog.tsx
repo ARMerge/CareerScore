@@ -36,14 +36,14 @@ export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecu
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 print:hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center animate-fade bg-black/75 p-4 print:hidden"
       onClick={onFechar}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-titulo"
-        className="w-full max-w-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] p-5 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]"
+        className="w-full max-w-md animate-pop rounded-xl border border-line bg-canvas-raised p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="confirm-dialog-titulo" className="mb-2 font-display text-base font-semibold text-[var(--color-ink)]">

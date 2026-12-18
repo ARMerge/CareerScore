@@ -7,20 +7,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const estilos: Record<string, string> = {
   primary:
-    'bg-[var(--color-primary)] text-[var(--color-canvas)] hover:bg-[var(--color-primary-dark)] hover:text-white disabled:opacity-40',
+    'bg-primary-strong text-white font-semibold enabled:hover:bg-primary-strong-hover enabled:hover:-translate-y-px',
   secondary:
-    'bg-[var(--color-canvas-raised)] text-[var(--color-ink)] border border-[var(--color-line)] hover:border-[var(--color-primary)] disabled:opacity-40',
+    'border border-button-line text-ink enabled:hover:border-button-line-hover enabled:hover:bg-canvas-elevated enabled:hover:-translate-y-px',
   ghost:
-    'bg-transparent text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] disabled:opacity-40',
+    'text-ink-soft enabled:hover:bg-canvas-elevated enabled:hover:text-ink',
 }
 
 export function Button({ variant = 'primary', className = '', children, ...props }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium
-        transition-colors duration-150 focus-visible:outline focus-visible:outline-2
-        focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]
-        disabled:cursor-not-allowed ${estilos[variant]} ${className}`}
+      className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm
+        font-medium transition duration-150 enabled:active:translate-y-0 enabled:active:scale-[0.97]
+        disabled:cursor-not-allowed disabled:opacity-45 ${estilos[variant]} ${className}`}
       {...props}
     >
       {children}

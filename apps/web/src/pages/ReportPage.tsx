@@ -57,9 +57,9 @@ const rotuloStatusChecklist: Record<ItemChecklistPerfil['status'], string> = {
 }
 
 const classeStatusChecklist: Record<ItemChecklistPerfil['status'], string> = {
-  atendido: 'border-[rgba(34,197,94,0.25)] bg-[rgba(34,197,94,0.08)] text-[var(--color-score-high)]',
-  pendente: 'border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.08)] text-[var(--color-score-low)]',
-  opcional: 'border-[rgba(20,184,166,0.25)] bg-[rgba(20,184,166,0.08)] text-[var(--color-primary)]',
+  atendido: 'border-score-high/25 bg-score-high/10 text-[var(--color-score-high)]',
+  pendente: 'border-score-low/25 bg-score-low/10 text-[var(--color-score-low)]',
+  opcional: 'border-primary/25 bg-primary/10 text-[var(--color-primary)]',
   nao_aplicavel: 'border-[var(--color-line)] bg-[var(--color-well)] text-[var(--color-muted)]',
 }
 
@@ -124,10 +124,10 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink)]">
-      <header className="border-b border-[var(--color-line)] bg-[linear-gradient(135deg,#0F172A_0%,#1E3A5F_52%,#0F172A_100%)] px-6 py-8">
+      <header className="border-b border-[var(--color-line)] bg-canvas-raised px-6 py-8">
         <div className="mx-auto max-w-5xl">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <span className="rounded-full border border-[var(--color-line)] bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary-bright)]">
+            <span className="rounded-full border border-[var(--color-line)] bg-canvas-elevated px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary-bright)]">
               Agente de carreira - relatório personalizado
             </span>
             <div className="flex flex-wrap gap-3 print:hidden">
@@ -154,17 +154,17 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {objetivoPrincipal && (
-                  <span className="rounded-lg border border-[rgba(20,184,166,0.35)] bg-[rgba(20,184,166,0.12)] px-3 py-1.5 text-xs font-medium text-[var(--color-primary-bright)]">
+                  <span className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary-bright)]">
                     {objetivoPrincipal}
                   </span>
                 )}
-                <span className="rounded-lg border border-[var(--color-line)] bg-white/5 px-3 py-1.5 text-xs text-[var(--color-muted)]">
+                <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
                   {candidato.areaInteresse.nome}
                 </span>
-                <span className="rounded-lg border border-[var(--color-line)] bg-white/5 px-3 py-1.5 text-xs text-[var(--color-muted)]">
+                <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
                   Nível atual inferido: {nivelAtual}
                 </span>
-                <span className="rounded-lg border border-[var(--color-line)] bg-white/5 px-3 py-1.5 text-xs text-[var(--color-muted)]">
+                <span className="rounded-lg border border-[var(--color-line)] bg-canvas-elevated px-3 py-1.5 text-xs text-[var(--color-muted)]">
                   {candidato.cidade}, {candidato.estado}
                 </span>
               </div>
@@ -446,10 +446,10 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
             {(() => {
               const faixas = faixasCompatibilidade
               const toneParaClasses: Record<string, string> = {
-                high: 'border-[rgba(34,197,94,0.25)] bg-[rgba(34,197,94,0.08)] text-[var(--color-score-high)]',
-                primary: 'border-[rgba(20,184,166,0.25)] bg-[rgba(20,184,166,0.08)] text-[var(--color-primary)]',
-                mid: 'border-[rgba(245,158,11,0.25)] bg-[rgba(245,158,11,0.08)] text-[var(--color-score-mid)]',
-                low: 'border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.08)] text-[var(--color-score-low)]',
+                high: 'border-score-high/25 bg-score-high/10 text-[var(--color-score-high)]',
+                primary: 'border-primary/25 bg-primary/10 text-[var(--color-primary)]',
+                mid: 'border-score-mid/25 bg-score-mid/10 text-[var(--color-score-mid)]',
+                low: 'border-score-low/25 bg-score-low/10 text-[var(--color-score-low)]',
               }
 
               const padraoMercado = resultado.padraoMercado ?? []
@@ -523,7 +523,7 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
                   )}
 
                   {fonteRealFalhou && (
-                    <div className="rounded-xl border border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.08)] px-4 py-3 text-sm text-[var(--color-score-low)]">
+                    <div className="rounded-xl border border-score-low/25 bg-score-low/10 px-4 py-3 text-sm text-[var(--color-score-low)]">
                       {mensagemFallbackJSearch(meta?.codigosErro ?? [], temVagasDemonstracao)}
                     </div>
                   )}
@@ -535,7 +535,7 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
                   )}
 
                   {temVagasDemonstracao && (
-                    <div className="rounded-xl border border-[rgba(245,158,11,0.25)] bg-[rgba(245,158,11,0.08)] px-4 py-3 text-sm text-[var(--color-score-mid)]">
+                    <div className="rounded-xl border border-score-mid/25 bg-score-mid/10 px-4 py-3 text-sm text-[var(--color-score-mid)]">
                       <strong>Vagas de demonstração:</strong>{' '}
                       {fonteRealVazia
                         ? 'a fonte real respondeu, mas não encontrou vagas para os filtros atuais; as vagas abaixo servem apenas para validar a análise de compatibilidade, não para candidatura real.'
@@ -546,7 +546,7 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
                   )}
 
                   {semAltaAderencia && temFaixasInferiores && (
-                    <div className="rounded-xl border border-[rgba(245,158,11,0.25)] bg-[rgba(245,158,11,0.08)] px-4 py-3 text-sm leading-relaxed text-[var(--color-score-mid)]">
+                    <div className="rounded-xl border border-score-mid/25 bg-score-mid/10 px-4 py-3 text-sm leading-relaxed text-[var(--color-score-mid)]">
                       Encontramos {recomendacoes.length} oportunidade{recomendacoes.length === 1 ? '' : 's'}, mas nenhuma atingiu alta aderência nesta consulta. Veja abaixo as opções que podem servir como porta de entrada ou exigir preparação.
                     </div>
                   )}
@@ -659,7 +659,7 @@ export function ReportPage({ resultado, historico, onReanalisar, onReiniciar, on
                     .map((fase) => (
                       <Card
                         key={fase.titulo}
-                        className="rounded-xl p-5 shadow-[0_18px_60px_-42px_rgba(0,0,0,0.9)]"
+                        className="rounded-xl p-5"
                         style={{ borderLeft: `3px solid ${fase.cor}` }}
                       >
                         <h2 className="mb-4 font-display text-base font-semibold" style={{ color: fase.cor }}>

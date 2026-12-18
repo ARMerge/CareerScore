@@ -49,7 +49,7 @@ export function LandingPage({ onComecar }: LandingPageProps) {
       <main className="mx-auto max-w-6xl px-6">
         <section className="grid items-center gap-16 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(20,184,166,0.4)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
               🤖 Análise de carreira com Inteligência Artificial
             </span>
             <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight md:text-5xl">
@@ -71,7 +71,7 @@ export function LandingPage({ onComecar }: LandingPageProps) {
           </div>
 
           <div className="flex justify-center">
-            <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] p-10 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)]">
+            <div className="rounded-3xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] p-10 shadow-2xl">
               <ScoreGauge score={82} />
               <div className="mt-2 flex justify-center gap-2">
                 <span className="rounded-full bg-[var(--color-score-high-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-score-high)]">

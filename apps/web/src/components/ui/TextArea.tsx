@@ -16,10 +16,10 @@ export function TextArea({ label, error, id, className = '', ...props }: TextAre
       <textarea
         id={id}
         rows={3}
-        className={`rounded-lg border bg-[var(--color-canvas-raised)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]
+        className={`rounded-lg border bg-canvas px-3 py-2.5 text-sm text-[var(--color-ink)]
           placeholder:text-[var(--color-muted)] outline-none transition-colors resize-none
           focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-soft)]
-          ${error ? 'border-[var(--color-score-low)]' : 'border-[var(--color-line)]'} ${className}`}
+          ${error ? 'border-[var(--color-score-low)]' : 'border-field'} ${className}`}
         {...props}
       />
       {error && <span className="text-xs text-[var(--color-score-low)]">{error}</span>}
