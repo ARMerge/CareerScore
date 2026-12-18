@@ -1,6 +1,9 @@
 {
   "name": "careerscore",
   "private": true,
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "packageManager": "pnpm@12.26.0",
   "scripts": {
     "dev": "pnpm --filter @careerscore/web dev",
