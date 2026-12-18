@@ -1,6 +1,7 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import type { Candidato, ResultadoProcessamento, SugestaoCarreira } from '../types/models'
+import { AnaliseContext } from './useAnalise'
 import type { ContextoExterno } from '../types/externo'
 import { analysisService } from '../services/analysisService'
 import { vagaRecomendacaoService } from '../services/vagaRecomendacaoService'
@@ -10,20 +11,6 @@ import { contextoExternoService } from '../services/contextoExternoService'
 import { documentTextService, type TextoExtraido } from '../services/documentTextService'
 import { careerAnalysisEngine } from '../services/engine/careerAnalysisEngine'
 import { gerarSugestoesCarreira, sugestaoParaObjetivo } from '../services/sugestaoCarreiraService'
-
-interface Analise {
-  candidato: Candidato | null
-  resultado: ResultadoProcessamento | null
-  historico: HistoricoScoreItem[]
-  concluirFormulario: (candidato: Candidato) => void
-  finalizarProcessamento: () => Promise<void>
-  atualizarVagas: () => Promise<void>
-  reanalisar: () => void
-  escolherSugestao: (sugestao: SugestaoCarreira) => void
-  reiniciar: () => void
-}
-
-const AnaliseContext = createContext<Analise | null>(null)
 
 async function buscarVagas(candidato: Candidato, forcarAtualizacao = false) {
   const { recomendacoes, ...meta } = await vagaRecomendacaoService.gerarRecomendacoes(candidato, { forcarAtualizacao })
@@ -150,10 +137,4 @@ export function AnaliseProvider({ children, resultadoInicial = null }: AnalisePr
       {children}
     </AnaliseContext.Provider>
   )
-}
-
-export function useAnalise(): Analise {
-  const analise = useContext(AnaliseContext)
-  if (!analise) throw new Error('useAnalise precisa estar dentro de AnaliseProvider')
-  return analise
 }

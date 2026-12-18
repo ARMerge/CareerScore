@@ -1,6 +1,6 @@
 import { HashRouter } from 'react-router'
-import { AnaliseProvider } from './hooks/useAnalise'
-import { PerfilProvider } from './hooks/usePerfil'
+import { AnaliseProvider } from './hooks/AnaliseProvider'
+import { PerfilProvider } from './hooks/PerfilProvider'
 import { Rotas } from './routes'
 
 function App() {
