@@ -23,3 +23,7 @@ export const textoPrivacidade: readonly { titulo: string; texto: string }[] = [
     texto: 'As fontes do site são carregadas do Google Fonts, e os links externos que você abrir levam a outros sites.',
   },
 ]
+
+/** Versão curta, para o card da análise; o detalhe fica no diálogo. */
+export const resumoPrivacidade =
+  'Seu perfil fica salvo neste navegador. A busca de vagas envia parte dos dados a serviços externos, e o GitHub é consultado se você informar o link.'

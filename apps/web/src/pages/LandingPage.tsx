@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { Briefcase, ChartColumn, CircleCheck } from 'lucide-react'
 import { Marca } from '../components/layout/Sidebar'
-import { TextoPrivacidade } from '../components/TextoPrivacidade'
-import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { DialogoPrivacidade } from '../components/DialogoPrivacidade'
 import { ScoreAnel } from '../components/ui/ScoreAnel'
 
 interface LandingPageProps {
@@ -193,13 +192,7 @@ export function LandingPage({ temPerfil, temAnalise, onPerfil, onAnalise, onNova
         </button>
       </footer>
 
-      <ConfirmDialog
-        aberto={privacidadeAberta}
-        titulo="Privacidade"
-        mensagem={<TextoPrivacidade />}
-        acaoPrimaria={{ rotulo: 'Fechar', onClick: () => setPrivacidadeAberta(false) }}
-        onFechar={() => setPrivacidadeAberta(false)}
-      />
+      <DialogoPrivacidade aberto={privacidadeAberta} onFechar={() => setPrivacidadeAberta(false)} />
     </div>
   )
 }
