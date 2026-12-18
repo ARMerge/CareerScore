@@ -12,7 +12,7 @@
   --color-muted: #7F8BA0;
   --color-line: #2A3650;            /* bordas de campos e de cards no hover */
   --color-line-soft: #1C2636;       /* divisores e bordas de cards */
-  --color-field: #56657F;           /* borda de campos de formulário */
+  --color-field: #2A3650;           /* borda de campos de formulário (rule-strong) */
   --color-button-line: #3A3F4B;
   --color-button-line-hover: #525866;
 
