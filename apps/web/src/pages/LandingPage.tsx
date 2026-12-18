@@ -116,6 +116,26 @@ function CartaoExemplo() {
   )
 }
 
+/** Cada frase descreve o que o código faz hoje; se o envio de dados mudar, este texto muda junto. */
+const textoPrivacidade = [
+  [
+    'Sem conta',
+    'O que você preenche, seu histórico de notas e o que você marca ou edita no relatório ficam salvos neste navegador. Os arquivos de currículo e de certificados são lidos aqui mesmo: não são enviados nem salvos.',
+  ],
+  [
+    'Busca de vagas',
+    'Para buscar vagas, o site envia ao nosso servidor, quando houver: a área, um cargo (o que você busca ou um da sua experiência), o tipo de vaga (como estágio), cidade, estado e, se você escolher uma só, a modalidade. Quem marca que está explorando caminhos envia termos genéricos no lugar do cargo. O servidor consulta o serviço JSearch (OpenWeb Ninja) sem cidade e estado, e registra o texto da busca.',
+  ],
+  [
+    'GitHub',
+    'Se você informar um link do GitHub, seu navegador consulta os dados públicos desse usuário direto no GitHub.',
+  ],
+  [
+    'Outros serviços',
+    'As fontes do site são carregadas do Google Fonts, e os links externos que você abrir levam a outros sites.',
+  ],
+]
+
 export function LandingPage({ temPerfil, temAnalise, onPerfil, onAnalise, onNovaAnalise }: LandingPageProps) {
   const [privacidadeAberta, setPrivacidadeAberta] = useState(false)
   const comoRef = useRef<HTMLElement>(null)
@@ -195,7 +215,11 @@ export function LandingPage({ temPerfil, temAnalise, onPerfil, onAnalise, onNova
       <ConfirmDialog
         aberto={privacidadeAberta}
         titulo="Privacidade"
-        mensagem="Você pode usar sem conta. Seu perfil fica salvo somente neste navegador. A busca de vagas e a leitura do GitHub consultam serviços externos."
+        mensagem={textoPrivacidade.map(([titulo, texto]) => (
+          <p key={titulo}>
+            <strong className="font-semibold text-ink">{titulo}.</strong> {texto}
+          </p>
+        ))}
         acaoPrimaria={{ rotulo: 'Fechar', onClick: () => setPrivacidadeAberta(false) }}
         onFechar={() => setPrivacidadeAberta(false)}
       />

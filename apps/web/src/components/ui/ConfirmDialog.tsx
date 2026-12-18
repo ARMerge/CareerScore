@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Button } from './Button'
 
 interface AcaoDialogo {
@@ -9,7 +9,7 @@ interface AcaoDialogo {
 interface ConfirmDialogProps {
   aberto: boolean
   titulo: string
-  mensagem: string
+  mensagem: ReactNode
   /** Ação em destaque (ex: "Exportar mesmo assim"). */
   acaoPrimaria: AcaoDialogo
   /** Ação alternativa, mais segura (ex: "Revisar pendências"). Omitida em avisos. */
@@ -43,13 +43,13 @@ export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecu
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-titulo"
-        className="w-full max-w-md animate-pop rounded-xl border border-line bg-canvas-raised p-6 shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto animate-pop rounded-xl border border-line bg-canvas-raised p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="confirm-dialog-titulo" className="mb-2 font-display text-base font-semibold text-[var(--color-ink)]">
           {titulo}
         </h2>
-        <p className="mb-5 text-sm leading-relaxed text-[var(--color-ink-soft)]">{mensagem}</p>
+        <div className="mb-5 space-y-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">{mensagem}</div>
         <div className="flex flex-wrap justify-end gap-2">
           {acaoSecundaria && (
             <Button variant="secondary" onClick={acaoSecundaria.onClick}>
