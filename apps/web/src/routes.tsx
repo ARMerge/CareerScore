@@ -44,8 +44,8 @@ export function Rotas() {
   return (
     <Routes>
       <Route index element={<Inicial />} />
-      <Route path="processando" element={<Processando />} />
       <Route element={<AppShell />}>
+        <Route path="processando" element={<Processando />} />
         <Route path="perfil/:aba?" element={<Perfil />} />
         <Route element={<RelatorioLayout />}>
           {itensNavegacao
