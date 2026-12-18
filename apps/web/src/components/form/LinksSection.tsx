@@ -42,28 +42,22 @@ export function LinksSection({ candidato, onChange, erros }: SecaoProps) {
         </p>
       )}
       {links.map((link, i) => (
-        <div key={link.idLink} className="flex items-end gap-3">
+        <div key={link.idLink} className="grid items-start gap-3 sm:grid-cols-[11rem_1fr_auto]">
           <Select
             label="Tipo"
             options={opcoesTipo}
             value={link.tipo}
             onChange={(e) => atualizar(link.idLink, { tipo: e.target.value as TipoLink })}
-            className="w-40"
           />
           <Input
+            id={`link_${i}`}
             label="URL"
             placeholder="https://..."
             value={link.url}
             onChange={(e) => atualizar(link.idLink, { url: e.target.value })}
             error={erros[`link_${i}`]}
-            className="flex-1"
           />
-          <button
-            onClick={() => remover(link.idLink)}
-            className="mb-2.5 text-xs font-medium text-[var(--color-score-low)] hover:underline"
-          >
-            Remover
-          </button>
+          <Button variant="ghost" className="sm:mt-6" onClick={() => remover(link.idLink)}>Remover</Button>
         </div>
       ))}
       <Button variant="secondary" onClick={adicionar} className="self-start" disabled={!podeAdicionar}>

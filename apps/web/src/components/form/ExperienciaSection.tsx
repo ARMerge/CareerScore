@@ -4,7 +4,7 @@ import type { ExperienciaProfissional } from '../../types/models'
 import { Input } from '../ui/Input'
 import { TextArea } from '../ui/TextArea'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
+import { Badge } from '../ui/Badge'
 import { DateInput } from './DateInput'
 
 
@@ -14,22 +14,17 @@ export function ExperienciaSection({ candidato, onChange }: SecaoProps) {
   const atualizar = (id: string, patch: Partial<ExperienciaProfissional>) => onChange(ops.atualizarExperiencia(id, patch))
   const remover = (id: string) => onChange(ops.removerExperiencia(id))
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {experiencias.length === 0 && (
         <p className="text-sm text-[var(--color-muted)]">
           Nenhuma experiência adicionada. Inclua estágios, freelas ou empregos formais.
         </p>
       )}
       {experiencias.map((exp, i) => (
-        <Card key={exp.idExperiencia}>
+        <div key={exp.idExperiencia} className="border-t border-line-soft py-5 first:border-t-0 first:pt-0">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--color-muted)]">Experiência {i + 1}</span>
-            <button
-              onClick={() => remover(exp.idExperiencia)}
-              className="text-xs font-medium text-[var(--color-score-low)] hover:underline"
-            >
-              Remover
-            </button>
+            <span className="text-sm font-semibold text-ink">Experiência {i + 1}</span>
+            <Button variant="ghost" onClick={() => remover(exp.idExperiencia)}>Remover</Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
@@ -70,9 +65,19 @@ export function ExperienciaSection({ candidato, onChange }: SecaoProps) {
               Emprego atual
             </label>
           </div>
-        </Card>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {/\d/.test(exp.descricao) ? (
+              <Badge tone="high">Resultado descrito</Badge>
+            ) : (
+              <Badge>Dica: inclua um número ou resultado para fortalecer a análise</Badge>
+            )}
+            {!exp.empregoAtual && exp.dataInicio && exp.dataFim && exp.dataFim < exp.dataInicio && (
+              <Badge tone="low">O término vem antes do início</Badge>
+            )}
+          </div>
+        </div>
       ))}
-      <Button variant="secondary" onClick={adicionar} className="self-start">
+      <Button variant="secondary" onClick={adicionar} className="mt-2 self-start">
         + Adicionar experiência
       </Button>
     </div>

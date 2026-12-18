@@ -9,7 +9,6 @@ export function PreferenciasCandidaturaSection({ candidato, onChange }: SecaoPro
     onChange(ops.atualizarCampo(campo, valor))
   return (
     <div className="grid gap-3">
-      <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">Preferências de candidatura</h2>
       <Select
         id="preferenciaVagasPcd"
         label="Deseja receber vagas exclusivas para pessoas com deficiência (PcD)?"

@@ -16,7 +16,8 @@ export function CurriculoSection({ candidato, onChange, erros }: SecaoProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div
+      <button
+        type="button"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
@@ -27,22 +28,22 @@ export function CurriculoSection({ candidato, onChange, erros }: SecaoProps) {
           px-6 py-12 text-center transition-colors hover:border-[var(--color-primary)]
           ${erro ? 'border-[var(--color-score-low)]' : 'border-[var(--color-line)]'}`}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.docx"
-          className="hidden"
-          onChange={(e) => tratarArquivo(e.target.files?.[0])}
-        />
         <span className="text-sm font-medium text-[var(--color-ink)]">
           Arraste seu currículo aqui ou clique para selecionar
         </span>
-        <span className="text-xs text-[var(--color-muted)]">Formatos aceitos: PDF, DOCX (até 10MB)</span>
-      </div>
+        <span className="text-xs text-muted">Formatos aceitos: PDF, DOCX (até 10MB)</span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,.docx"
+        className="hidden"
+        onChange={(e) => tratarArquivo(e.target.files?.[0])}
+      />
 
       {curriculo && (
         <div className="flex items-center justify-between rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas-raised)] px-4 py-3">
-          <span className="text-sm text-[var(--color-ink)]">📄 {curriculo.nomeArquivo}</span>
+          <span className="text-sm text-[var(--color-ink)]">Arquivo atual: <strong>{curriculo.nomeArquivo}</strong></span>
           <button
             onClick={removerCurriculo}
             className="text-xs font-medium text-[var(--color-score-low)] hover:underline"
@@ -52,6 +53,7 @@ export function CurriculoSection({ candidato, onChange, erros }: SecaoProps) {
         </div>
       )}
       {erro && <span className="text-xs text-[var(--color-score-low)]">{erro}</span>}
+      <p className="text-xs text-muted">O arquivo é usado para a checagem de ATS e fica somente neste navegador. Ele não é guardado: ao recarregar a página, anexe de novo.</p>
     </div>
   )
 }

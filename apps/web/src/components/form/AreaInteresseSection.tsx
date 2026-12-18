@@ -12,7 +12,7 @@ export function AreaInteresseSection({ candidato, onChange, erros }: SecaoProps)
     onChange(ops.atualizarAreaInteresse(nome, nomePersonalizado))
   const isOutro = candidato.areaInteresse.nome === NomeArea.OUTRO
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 sm:grid-cols-2">
       <Select
         id="areaInteresse"
         label="Área de interesse"
@@ -23,7 +23,7 @@ export function AreaInteresseSection({ candidato, onChange, erros }: SecaoProps)
       />
       {isOutro && (
         <Input
-          id="areaPersonalizada"
+          id="areaInteressePersonalizada"
           label="Descreva sua área"
           placeholder="Ex: Educação, Direito..."
           value={candidato.areaInteresse.nomePersonalizado ?? ''}

@@ -5,7 +5,6 @@ import { StatusCurso } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
 import { DateInput } from './DateInput'
 
 
@@ -43,22 +42,17 @@ export function EscolaridadeSection({ candidato, onChange }: SecaoProps) {
   const atualizar = (id: string, patch: Partial<Escolaridade>) => onChange(ops.atualizarEscolaridade(id, patch))
   const remover = (id: string) => onChange(ops.removerEscolaridade(id))
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {escolaridades.length === 0 && (
         <p className="text-sm text-[var(--color-muted)]">
           Nenhuma formação adicionada ainda. Inclua ensino médio, técnico, graduação ou pós-graduação quando fizer sentido para seu perfil.
         </p>
       )}
       {escolaridades.map((esc, i) => (
-        <Card key={esc.idEscolaridade} className="relative">
+        <div key={esc.idEscolaridade} className="border-t border-line-soft py-5 first:border-t-0 first:pt-0">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--color-muted)]">Formação {i + 1}</span>
-            <button
-              onClick={() => remover(esc.idEscolaridade)}
-              className="text-xs font-medium text-[var(--color-score-low)] hover:underline"
-            >
-              Remover
-            </button>
+            <span className="text-sm font-semibold text-ink">Formação {i + 1}</span>
+            <Button variant="ghost" onClick={() => remover(esc.idEscolaridade)}>Remover</Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Select
@@ -106,9 +100,9 @@ export function EscolaridadeSection({ candidato, onChange }: SecaoProps) {
               onChange={(valor) => atualizar(esc.idEscolaridade, { dataFim: valor })}
             />
           </div>
-        </Card>
+        </div>
       ))}
-      <Button variant="secondary" onClick={adicionar} className="self-start">
+      <Button variant="secondary" onClick={adicionar} className="mt-2 self-start">
         + Adicionar formação
       </Button>
     </div>

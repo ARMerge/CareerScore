@@ -10,7 +10,7 @@ export function Input({ label, error, hint, id, className = '', ...props }: Inpu
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-[var(--color-ink)]">
+        <label htmlFor={id} className="text-xs font-semibold text-ink-soft">
           {label}
         </label>
       )}

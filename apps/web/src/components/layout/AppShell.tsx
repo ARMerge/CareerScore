@@ -10,12 +10,16 @@ export function AppShell() {
   const { resultado } = useAnalise()
   const [menuAberto, setMenuAberto] = useState(false)
   const botaoMenuRef = useRef<HTMLButtonElement>(null)
-  const item = itensNavegacao.find((i) => i.rota === pathname)
+  const item = itensNavegacao.find((i) => pathname === i.rota || pathname.startsWith(`${i.rota}/`))
 
   useEffect(() => {
     setMenuAberto(false)
-    window.scrollTo(0, 0)
   }, [pathname])
+
+  // Trocar de aba dentro de uma tela não volta ao topo.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [item?.rota])
 
   useEffect(() => {
     if (!menuAberto) return

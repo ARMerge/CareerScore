@@ -27,28 +27,21 @@ export function IdiomasSection({ candidato, onChange }: SecaoProps) {
         <p className="text-sm text-[var(--color-muted)]">Nenhum idioma adicionado além do português.</p>
       )}
       {idiomas.map((idioma) => (
-        <div key={idioma.idIdioma} className="flex items-end gap-3">
+        <div key={idioma.idIdioma} className="grid items-end gap-3 sm:grid-cols-[1fr_11rem_auto]">
           <Input
             label="Idioma"
             placeholder="Inglês, Espanhol..."
             value={idioma.nome}
             onChange={(e) => atualizar(idioma.idIdioma, { nome: e.target.value })}
             onBlur={(e) => separarIdiomas(idioma.idIdioma, e.target.value)}
-            className="flex-1"
           />
           <Select
             label="Nível"
             options={opcoesNivel}
             value={idioma.nivelProficiencia}
             onChange={(e) => atualizar(idioma.idIdioma, { nivelProficiencia: e.target.value as NivelProficiencia })}
-            className="w-40"
           />
-          <button
-            onClick={() => remover(idioma.idIdioma)}
-            className="mb-2.5 text-xs font-medium text-[var(--color-score-low)] hover:underline"
-          >
-            Remover
-          </button>
+          <Button variant="ghost" onClick={() => remover(idioma.idIdioma)}>Remover</Button>
         </div>
       ))}
       <Button variant="secondary" onClick={() => adicionar()} className="self-start">

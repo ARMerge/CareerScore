@@ -27,12 +27,25 @@ export interface Secao {
   id: string
   aba: AbaPerfil
   rotulo: string
+  /** Título da seção dentro da aba, quando há mais de uma. */
+  titulo?: string
+  /** Separa da seção anterior com um divisor. */
+  separada?: boolean
   componente: ComponentType<SecaoProps>
   obrigatoria: boolean
   /** Erros que impedem a análise. Só repassa as regras de validationService. */
   validar: (candidato: Candidato) => ErrosValidacao
   preenchida: (candidato: Candidato) => boolean
 }
+
+export const abasDoPerfil: { id: AbaPerfil; rotulo: string; titulo: string; descricao?: string }[] = [
+  { id: 'pessoal', rotulo: 'Dados e objetivo', titulo: 'Dados pessoais e objetivo' },
+  { id: 'experiencia', rotulo: 'Experiência', titulo: 'Experiência profissional', descricao: 'Conta qualquer trabalho, estágio ou voluntariado.' },
+  { id: 'formacao', rotulo: 'Formação e certificados', titulo: 'Formação e certificados' },
+  { id: 'competencias', rotulo: 'Competências e idiomas', titulo: 'Competências e idiomas', descricao: 'Adicione só o que você sabe fazer.' },
+  { id: 'links', rotulo: 'Links', titulo: 'Links e evidências' },
+  { id: 'curriculo', rotulo: 'Currículo', titulo: 'Seu currículo', descricao: 'PDF ou DOCX, até 10 MB. Necessário para a análise.' },
+]
 
 const semErros = () => ({})
 
@@ -60,6 +73,7 @@ export const secoes: Secao[] = [
     id: 'objetivo',
     aba: 'pessoal',
     rotulo: 'Objetivo profissional',
+    separada: true,
     componente: ObjetivoProfissionalSection,
     obrigatoria: true,
     validar: (c) => validationService.validarObjetivoProfissional(c),
@@ -96,6 +110,8 @@ export const secoes: Secao[] = [
     id: 'certificados',
     aba: 'formacao',
     rotulo: 'Certificados',
+    titulo: 'Certificados e cursos',
+    separada: true,
     componente: CertificadosSection,
     obrigatoria: false,
     validar: semErros,
@@ -114,6 +130,8 @@ export const secoes: Secao[] = [
     id: 'idiomas',
     aba: 'competencias',
     rotulo: 'Idiomas',
+    titulo: 'Idiomas',
+    separada: true,
     componente: IdiomasSection,
     obrigatoria: false,
     validar: semErros,

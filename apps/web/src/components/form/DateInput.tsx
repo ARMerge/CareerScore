@@ -23,7 +23,7 @@ export function DateInput({ label, value, onChange, disabled }: DateInputProps) 
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-[var(--color-ink)]">{label}</label>
+        <span className="text-xs font-semibold text-ink-soft">{label}</span>
         <label className="flex items-center gap-1.5 text-xs text-[var(--color-muted)]">
           <input
             type="checkbox"
@@ -37,10 +37,11 @@ export function DateInput({ label, value, onChange, disabled }: DateInputProps) 
 
       {somenteAno ? (
         <select
+          aria-label={label}
           disabled={disabled}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
-          className="rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas-raised)] px-3.5 py-2.5
+          className="rounded-lg border border-field bg-canvas px-3 py-2.5
             text-sm text-[var(--color-ink)] outline-none transition-colors focus:border-[var(--color-primary)]
             focus:ring-2 focus:ring-[var(--color-primary-soft)] disabled:opacity-50"
         >
@@ -55,11 +56,12 @@ export function DateInput({ label, value, onChange, disabled }: DateInputProps) 
         </select>
       ) : (
         <input
+          aria-label={label}
           type="month"
           disabled={disabled}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas-raised)] px-3.5 py-2.5
+          className="rounded-lg border border-field bg-canvas px-3 py-2.5
             text-sm text-[var(--color-ink)] outline-none transition-colors focus:border-[var(--color-primary)]
             focus:ring-2 focus:ring-[var(--color-primary-soft)] disabled:opacity-50"
         />

@@ -90,6 +90,10 @@ body {
 }
 
 @layer base {
+  input[type='checkbox'] {
+    accent-color: var(--color-primary);
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
