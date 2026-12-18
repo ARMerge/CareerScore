@@ -54,7 +54,9 @@ export function Sidebar({ aberto, onFechar }: SidebarProps) {
 
         <nav className="space-y-1 p-3" aria-label="Principal">
           {itensNavegacao.map((item, i) => {
-            const atual = pathname === item.rota
+            const atual = pathname === item.rota || pathname.startsWith(`${item.rota}/`)
+              // o processamento faz parte do preenchimento do perfil
+              || (item.id === 'perfil' && pathname === '/processando')
             const bloqueado = item.bloqueadoAte === 'analise' && !resultado
             const Icone = item.icone
             return (

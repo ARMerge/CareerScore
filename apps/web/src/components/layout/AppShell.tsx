@@ -11,6 +11,8 @@ export function AppShell() {
   const [menuAberto, setMenuAberto] = useState(false)
   const botaoMenuRef = useRef<HTMLButtonElement>(null)
   const item = itensNavegacao.find((i) => pathname === i.rota || pathname.startsWith(`${i.rota}/`))
+  // O processamento tem cabeçalho próprio, mas não é um item do menu.
+  const cabecalho = pathname === '/processando' ? { grupo: 'Seu perfil', rotulo: 'Analisando seu perfil' } : item
 
   useEffect(() => {
     setMenuAberto(false)
@@ -51,11 +53,11 @@ export function AppShell() {
       <Sidebar aberto={menuAberto} onFechar={fecharMenu} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {item && (
+        {cabecalho && (
           <header className="border-b border-line-soft px-4 py-5 sm:px-6 print:hidden">
             <div className="mx-auto max-w-5xl">
-              <p className="text-xs text-muted">{item.grupo}</p>
-              <h1 className="font-display mt-1 text-2xl font-bold sm:text-3xl">{item.rotulo}</h1>
+              <p className="text-xs text-muted">{cabecalho.grupo}</p>
+              <h1 className="font-display mt-1 text-2xl font-bold sm:text-3xl">{cabecalho.rotulo}</h1>
             </div>
           </header>
         )}

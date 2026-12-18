@@ -22,6 +22,10 @@ function renderizar(resultado: ResultadoProcessamento | null, rota = '/perfil') 
 }
 
 describe('Sidebar', () => {
+  it.each(['/perfil/links', '/processando'])('mantém Meu perfil marcado em %s', (rota) => {
+    expect(renderizar(null, rota)).toMatch(/aria-current="page"[^>]*href="\/perfil"/)
+  })
+
   it('mostra todos os itens do registro e marca o atual', () => {
     const html = renderizar(null)
     for (const item of itensNavegacao) expect(html).toContain(item.rotulo)
