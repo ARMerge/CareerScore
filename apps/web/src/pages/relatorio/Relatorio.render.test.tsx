@@ -102,7 +102,7 @@ describe('telas do relatório', () => {
     }
     const html = renderizar(resultado)
     for (const trecho of [
-      'Modo sem login', 'Como o score foi montado', 'Histórico do score', 'Benchmark da área', 'Simulador e se',
+      'Privacidade', 'Como o score foi montado', 'Histórico do score', 'Benchmark da área', 'Simulador e se',
       'Checklist do perfil', 'Pontos fortes', 'Pontos de melhoria', 'Competências faltantes', 'Sugestões para o currículo',
       'Compatibilidade com ATS', 'Currículo otimizado não disponível', 'Onde monitorar vagas agora',
       'Padrões do mercado para seu perfil', 'Resumo dos filtros usados', 'Plano de ação com progresso',
