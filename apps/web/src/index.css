@@ -155,6 +155,10 @@ body {
     display: none !important;
   }
 
+  body[data-modo-impressao='curriculo'] .fora-do-curriculo {
+    display: none !important;
+  }
+
   body[data-modo-impressao='curriculo'] main {
     padding: 0 !important;
     margin: 0 !important;

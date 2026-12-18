@@ -1,11 +1,14 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ReportPage } from './ReportPage'
-import { criarCandidatoBase, criarVagaBase } from '../test/fixtures'
-import { NivelExperiencia } from '../types/enums'
-import { analysisService } from '../services/analysisService'
-import type { ResultadoProcessamento } from '../types/models'
-import type { VagaRecomendada } from '../types/compatibilidade'
+import { MemoryRouter } from 'react-router'
+import { RelatorioLayout } from './RelatorioLayout'
+import { AnaliseProvider } from '../../hooks/useAnalise'
+import { PerfilProvider } from '../../hooks/usePerfil'
+import { criarCandidatoBase, criarVagaBase } from '../../test/fixtures'
+import { NivelExperiencia } from '../../types/enums'
+import { analysisService } from '../../services/analysisService'
+import type { ResultadoProcessamento } from '../../types/models'
+import type { VagaRecomendada } from '../../types/compatibilidade'
 
 function criarRecomendacaoDemonstracao(): VagaRecomendada {
   return {
@@ -77,7 +80,53 @@ function criarRecomendacaoComCompatibilidade(id: string, compatibilidadeGeral: n
   }
 }
 
-describe('ReportPage', () => {
+function renderizar(resultado: ResultadoProcessamento | null, rota = '/analise') {
+  return renderToStaticMarkup(
+    <MemoryRouter initialEntries={[rota]}>
+      <PerfilProvider>
+        <AnaliseProvider resultadoInicial={resultado}>
+          <RelatorioLayout />
+        </AnaliseProvider>
+      </PerfilProvider>
+    </MemoryRouter>,
+  )
+}
+
+describe('telas do relatório', () => {
+  it('mantém todo o conteúdo que existia nas abas', () => {
+    const candidato = criarCandidatoBase()
+    const resultado: ResultadoProcessamento = {
+      candidato,
+      analise: analysisService.gerarAnalise(candidato),
+      recomendacoes: [criarRecomendacaoDemonstracao()],
+    }
+    const html = renderizar(resultado)
+    for (const trecho of [
+      'Modo sem login', 'Como o score foi montado', 'Histórico do score', 'Benchmark da área', 'Simulador e se',
+      'Checklist do perfil', 'Pontos fortes', 'Pontos de melhoria', 'Competências faltantes', 'Sugestões para o currículo',
+      'Compatibilidade com ATS', 'Currículo otimizado não disponível', 'Onde monitorar vagas agora',
+      'Padrões do mercado para seu perfil', 'Resumo dos filtros usados', 'Plano de ação com progresso',
+      'Recursos para desenvolver o que falta', 'Prioridade prática',
+    ]) {
+      expect(html).toContain(trecho)
+    }
+  })
+
+  it('mostra só a tela da rota atual e mantém as outras no DOM para impressão', () => {
+    const candidato = criarCandidatoBase()
+    const resultado: ResultadoProcessamento = { candidato, analise: analysisService.gerarAnalise(candidato), recomendacoes: [] }
+    const html = renderizar(resultado, '/vagas')
+    expect(html).toMatch(/data-tela="vagas" data-active="true"/)
+    expect(html).toMatch(/data-tela="analise" data-active="false"/)
+    expect(html).toMatch(/curriculo-tab[^>]*data-tela="curriculo"/)
+  })
+
+  it('pede o perfil quando ainda não há análise', () => {
+    const html = renderizar(null)
+    expect(html).toContain('Complete seu perfil primeiro')
+    expect(html).not.toContain('Checklist do perfil')
+  })
+
   it('renderiza relatorio com dados antigos que ainda possuem nivelExperiencia', () => {
     const candidato = criarCandidatoBase({ nivelExperiencia: NivelExperiencia.JUNIOR })
     const resultado: ResultadoProcessamento = {
@@ -96,16 +145,7 @@ describe('ReportPage', () => {
       },
     }
 
-    const html = renderToStaticMarkup(
-      <ReportPage
-        resultado={resultado}
-        historico={[]}
-        onReanalisar={vi.fn()}
-        onReiniciar={vi.fn()}
-        onAtualizarVagas={vi.fn()}
-        onEscolherSugestao={vi.fn()}
-      />,
-    )
+    const html = renderizar(resultado)
 
     expect(html).toContain('Sua análise de carreira')
     expect(html).toContain('Checklist do perfil')
@@ -130,16 +170,7 @@ describe('ReportPage', () => {
       },
     }
 
-    const html = renderToStaticMarkup(
-      <ReportPage
-        resultado={resultado}
-        historico={[]}
-        onReanalisar={vi.fn()}
-        onReiniciar={vi.fn()}
-        onAtualizarVagas={vi.fn()}
-        onEscolherSugestao={vi.fn()}
-      />,
-    )
+    const html = renderizar(resultado)
 
     expect(html).toContain('Fonte: vagas de demonstração')
     expect(html).toContain('A fonte real respondeu, mas não encontrou vagas para esta busca')
@@ -194,16 +225,7 @@ describe('ReportPage', () => {
       },
     }
 
-    const html = renderToStaticMarkup(
-      <ReportPage
-        resultado={resultado}
-        historico={[]}
-        onReanalisar={vi.fn()}
-        onReiniciar={vi.fn()}
-        onAtualizarVagas={vi.fn()}
-        onEscolherSugestao={vi.fn()}
-      />,
-    )
+    const html = renderizar(resultado)
 
     expect(html).toContain('5 vagas recomendadas')
     expect(html).toContain('Encontramos 5 oportunidades, mas nenhuma atingiu alta aderência')

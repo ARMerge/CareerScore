@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Candidato } from '../types/models'
-import { useCandidatoForm } from '../hooks/useCandidatoForm'
+import { usePerfil } from '../hooks/usePerfil'
 import { validationService, type ErrosValidacao } from '../services/validationService'
 import { StepIndicator } from '../components/form/StepIndicator'
 import { DadosPessoaisSection } from '../components/form/DadosPessoaisSection'
@@ -33,7 +33,7 @@ const etapas = [
 ]
 
 export function FormPage({ onConcluir }: FormPageProps) {
-  const form = useCandidatoForm()
+  const form = usePerfil()
   const [etapaAtual, setEtapaAtual] = useState(0)
   const [erros, setErros] = useState<ErrosValidacao>({})
   const [erroCurriculo, setErroCurriculo] = useState<string | null>(null)
@@ -81,7 +81,7 @@ export function FormPage({ onConcluir }: FormPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] px-6 py-12">
+    <div>
       <div className="mx-auto max-w-2xl">
         <div className="mb-3 flex justify-end">
           <button

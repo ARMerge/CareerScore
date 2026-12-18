@@ -44,7 +44,11 @@ export function useCandidatoForm() {
   const [candidato, setCandidato] = useState<Candidato>(() => draftService.carregar(candidatoVazio()))
 
   useEffect(() => {
-    draftService.salvar(candidato)
+    try {
+      draftService.salvar(candidato)
+    } catch {
+      // armazenamento indisponível: o perfil vale só nesta visita
+    }
   }, [candidato])
 
   function atualizarCampo<K extends keyof Candidato>(campo: K, valor: Candidato[K]) {

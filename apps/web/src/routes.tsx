@@ -1,0 +1,50 @@
+import { useCallback, useRef } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router'
+import { AppShell } from './components/layout/AppShell'
+import { itensNavegacao } from './config/navegacao'
+import { useAnalise } from './hooks/useAnalise'
+import { FormPage } from './pages/FormPage'
+import { LandingPage } from './pages/LandingPage'
+import { ProcessingPage } from './pages/ProcessingPage'
+import { RelatorioLayout } from './pages/relatorio/RelatorioLayout'
+
+function Inicial() {
+  const navigate = useNavigate()
+  return <LandingPage onComecar={() => navigate('/perfil')} />
+}
+
+function Perfil() {
+  const { concluirFormulario } = useAnalise()
+  return <FormPage onConcluir={concluirFormulario} />
+}
+
+function Processando() {
+  const { candidato, finalizarProcessamento } = useAnalise()
+  // A tela reinicia o cronômetro se a função mudar; por isso ela é estável.
+  const finalizarRef = useRef(finalizarProcessamento)
+  finalizarRef.current = finalizarProcessamento
+  const finalizar = useCallback(() => void finalizarRef.current(), [])
+
+  if (!candidato) return <Navigate to="/perfil" replace />
+  return <ProcessingPage onFinalizado={finalizar} />
+}
+
+export function Rotas() {
+  return (
+    <Routes>
+      <Route index element={<Inicial />} />
+      <Route path="processando" element={<Processando />} />
+      <Route element={<AppShell />}>
+        <Route path="perfil" element={<Perfil />} />
+        <Route element={<RelatorioLayout />}>
+          {itensNavegacao
+            .filter((item) => item.componente)
+            .map((item) => (
+              <Route key={item.id} path={item.rota} element={null} />
+            ))}
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
