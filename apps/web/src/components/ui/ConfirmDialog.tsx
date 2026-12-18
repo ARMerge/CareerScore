@@ -12,8 +12,8 @@ interface ConfirmDialogProps {
   mensagem: string
   /** Ação em destaque (ex: "Exportar mesmo assim"). */
   acaoPrimaria: AcaoDialogo
-  /** Ação alternativa, mais segura (ex: "Revisar pendências"). */
-  acaoSecundaria: AcaoDialogo
+  /** Ação alternativa, mais segura (ex: "Revisar pendências"). Omitida em avisos. */
+  acaoSecundaria?: AcaoDialogo
   /** Fechar sem escolher nenhuma ação (clique fora ou Esc). */
   onFechar: () => void
 }
@@ -51,9 +51,11 @@ export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecu
         </h2>
         <p className="mb-5 text-sm leading-relaxed text-[var(--color-ink-soft)]">{mensagem}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={acaoSecundaria.onClick}>
-            {acaoSecundaria.rotulo}
-          </Button>
+          {acaoSecundaria && (
+            <Button variant="secondary" onClick={acaoSecundaria.onClick}>
+              {acaoSecundaria.rotulo}
+            </Button>
+          )}
           <Button variant="primary" onClick={acaoPrimaria.onClick}>
             {acaoPrimaria.rotulo}
           </Button>

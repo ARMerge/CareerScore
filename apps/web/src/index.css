@@ -42,6 +42,22 @@
   --animate-fade: cs-fade 0.18s ease both;
   --animate-pop: cs-pop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
+  --animate-grow: cs-grow 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-draw: cs-draw 1.2s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: cs-float 11s ease-in-out infinite; /* só fora do app (landing) */
+
+  @keyframes cs-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes cs-draw {
+    from { stroke-dashoffset: var(--arco); }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes cs-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
   @keyframes cs-fade {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -55,6 +71,15 @@
 html {
   background: var(--color-canvas);
   color-scheme: dark;
+}
+
+/* grade discreta do topo da landing */
+.fundo-grade {
+  --grade: color-mix(in srgb, var(--color-muted) 9%, transparent);
+  background-image:
+    linear-gradient(var(--grade) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 body {

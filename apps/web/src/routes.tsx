@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
 import { itensNavegacao } from './config/navegacao'
 import { useAnalise } from './hooks/useAnalise'
+import { usePerfil } from './hooks/usePerfil'
 import { FormPage } from './pages/FormPage'
 import { LandingPage } from './pages/LandingPage'
 import { ProcessingPage } from './pages/ProcessingPage'
@@ -10,7 +11,17 @@ import { RelatorioLayout } from './pages/relatorio/RelatorioLayout'
 
 function Inicial() {
   const navigate = useNavigate()
-  return <LandingPage onComecar={() => navigate('/perfil')} />
+  const { resultado, reiniciar } = useAnalise()
+  const { candidato } = usePerfil()
+  return (
+    <LandingPage
+      temPerfil={candidato.nome.trim() !== ''}
+      temAnalise={resultado !== null}
+      onPerfil={() => navigate('/perfil')}
+      onAnalise={() => navigate('/analise')}
+      onNovaAnalise={reiniciar}
+    />
+  )
 }
 
 function Perfil() {
