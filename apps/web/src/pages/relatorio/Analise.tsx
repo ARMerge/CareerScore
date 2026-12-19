@@ -167,7 +167,7 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
         </div>
       </section>
 
-      <section className="grid items-start gap-6 lg:grid-cols-2">
+      <section className="grid gap-6 lg:grid-cols-2">
         <ReportCard title="Pontos fortes">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             {analise.pontosFortes.map((ponto) => (
@@ -184,7 +184,7 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
         </ReportCard>
       </section>
 
-      <section className="grid items-start gap-6 lg:grid-cols-2">
+      <section className="grid gap-6 lg:grid-cols-2">
         <ReportCard title="Sugestões para o currículo">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             {analise.sugestoesCurriculo.map((ponto) => (
