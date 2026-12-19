@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
+import { CONTAS_VISIVEIS } from './config/contas'
 import { itensNavegacao } from './config/navegacao'
 import { useAnalise } from './hooks/useAnalise'
 import { usePerfil } from './hooks/usePerfil'
+import { ContaPage } from './pages/ContaPage'
 import { FormPage } from './pages/FormPage'
 import { InicioPage } from './pages/InicioPage'
 import { LandingPage } from './pages/LandingPage'
@@ -23,6 +25,12 @@ function Inicial() {
       onNovaAnalise={reiniciar}
     />
   )
+}
+
+function Conta({ modo }: { modo: 'entrar' | 'criar' }) {
+  const navigate = useNavigate()
+  const { resultado } = useAnalise()
+  return <ContaPage modo={modo} onContinuar={() => navigate(resultado ? '/analise' : '/perfil')} />
 }
 
 function Perfil() {
@@ -48,6 +56,12 @@ export function Rotas() {
   return (
     <Routes>
       <Route index element={<Inicial />} />
+      {CONTAS_VISIVEIS && (
+        <>
+          <Route path="entrar" element={<Conta modo="entrar" />} />
+          <Route path="criar-conta" element={<Conta modo="criar" />} />
+        </>
+      )}
       <Route element={<AppShell />}>
         <Route path="inicio" element={<InicioPage />} />
         <Route path="processando" element={<Processando />} />

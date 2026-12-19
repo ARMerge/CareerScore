@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Briefcase, ChartColumn, CircleCheck } from 'lucide-react'
-import { Marca } from '../components/layout/Sidebar'
+import { TopoPublico } from '../components/layout/TopoPublico'
 import { DialogoPrivacidade } from '../components/DialogoPrivacidade'
 import { ScoreAnel } from '../components/ui/ScoreAnel'
 
@@ -135,12 +135,7 @@ export function LandingPage({ temPerfil, temAnalise, onPerfil, onAnalise, onNova
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-canvas">
-      <div className="border-b border-line-soft">
-        <header className={`${container} flex h-[68px] items-center gap-2.5`}>
-          <Marca />
-          <span className="font-display text-lg font-bold">CareerScore</span>
-        </header>
-      </div>
+      <TopoPublico />
 
       <div className="fundo-grade border-b border-line-soft">
         <main className={`${container} grid items-center gap-10 pb-10 pt-8 lg:grid-cols-2 lg:gap-16 lg:pb-16 lg:pt-14`}>
