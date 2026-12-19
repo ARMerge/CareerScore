@@ -15,8 +15,8 @@ describe('ContaPage', () => {
     for (const modo of ['entrar', 'criar'] as const) {
       const html = renderizar(modo)
       expect(html).not.toContain('<form')
-      expect(html).toContain('Em breve')
-      expect(html).toContain('As contas ainda não estão disponíveis. Nada do que você digitar aqui é enviado ou guardado.')
+      expect(html).not.toContain('Em breve')
+      expect(html).toContain('Esta área ainda não cria contas. Nada do que você digitar aqui é enviado ou guardado.')
       expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="motivo-conta"/)
       expect(html).toContain('Continuar sem conta')
     }

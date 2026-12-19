@@ -29,12 +29,7 @@ export function ContaPage({ modo, onContinuar }: { modo: keyof typeof textos; on
       <TopoPublico />
       <main className="mx-auto max-w-[420px] px-[1.125rem] py-10 sm:py-12">
         <div className="rounded-2xl border border-line-soft bg-canvas-raised p-6 sm:p-8">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="font-display text-[1.7rem] font-bold">{titulo}</h1>
-            <span className="shrink-0 rounded-full border border-score-mid/40 bg-score-mid-soft px-3 py-1 text-xs font-semibold text-score-mid">
-              Em breve
-            </span>
-          </div>
+          <h1 className="font-display text-[1.7rem] font-bold">{titulo}</h1>
           <p className="mt-2 text-sm text-ink-soft">{descricao} Você também pode continuar sem conta.</p>
 
           <div key={modo} className="mt-5 flex flex-col gap-4">
@@ -50,7 +45,7 @@ export function ContaPage({ modo, onContinuar }: { modo: keyof typeof textos; on
           </div>
 
           <p id="motivo-conta" className="mt-5 text-sm text-ink-soft">
-            As contas ainda não estão disponíveis. Nada do que você digitar aqui é enviado ou guardado.
+            Esta área ainda não cria contas. Nada do que você digitar aqui é enviado ou guardado.
           </p>
           <div className="mt-3 flex flex-col gap-2">
             <Button className="min-h-12" disabled aria-describedby="motivo-conta">

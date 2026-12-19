@@ -10,7 +10,7 @@ export function RecursosEstudoList({ recursos }: { recursos: RecursoEstudo[] }) 
   return (
     <div>
       {recursos.map((recurso) => (
-        <div key={recurso.competencia} className="break-inside-avoid border-t border-line-soft py-3 text-sm">
+        <div key={recurso.competencia} className="break-inside-avoid border-t border-line-soft py-3 text-sm print:py-1.5">
           <p className="font-semibold">{recurso.competencia}</p>
           <p className="mt-1 text-ink-soft">{recurso.descricao}</p>
           <a href={recurso.url} target="_blank" rel="noreferrer" className="break-words text-xs text-primary-bright hover:underline">
