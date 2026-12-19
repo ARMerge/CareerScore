@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Badge } from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
+import { faixaDaNota } from '../../components/ui/faixaDaNota'
 import { ScoreAnel } from '../../components/ui/ScoreAnel'
 import type { ItemChecklistPerfil, ResultadoProcessamento } from '../../types/models'
 import { useAnalise } from '../../hooks/useAnalise'
@@ -83,6 +84,7 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
     `Nível atual inferido: ${nivelAtual}`,
     [candidato.cidade, candidato.estado].filter(Boolean).join(', '),
   ].filter(Boolean)
+  const faixa = faixaDaNota(analise.scoreEmpregabilidade)
   const checklist = analise.checklistPerfil ?? []
   const obrigatorios = checklist.filter((c) => c.importancia === 'obrigatorio')
 
@@ -134,6 +136,9 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
             />
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Pontuação global</p>
+              <div className="mt-2">
+                <Badge tone={faixa.tom}>{faixa.rotulo}</Badge>
+              </div>
               <p className="mt-2 text-sm text-ink-soft">Mostra o quanto seu perfil comprova o que as vagas pedem.</p>
             </div>
           </div>
