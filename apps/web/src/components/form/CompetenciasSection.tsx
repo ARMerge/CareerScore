@@ -113,6 +113,7 @@ export function CompetenciasSection({ candidato, onChange }: SecaoProps) {
         />
         <div className="mb-3 flex flex-wrap gap-2">
           <Input
+            aria-label="Nova competência técnica"
             placeholder="Ex: React, SQL, Excel, Photoshop..."
             value={tecnica}
             onChange={(e) => setTecnica(e.target.value)}
@@ -135,6 +136,7 @@ export function CompetenciasSection({ candidato, onChange }: SecaoProps) {
         />
         <div className="mb-3 flex flex-wrap gap-2">
           <Input
+            aria-label="Nova competência comportamental"
             placeholder="Ex: Comunicação, Trabalho em equipe..."
             value={comportamental}
             onChange={(e) => setComportamental(e.target.value)}

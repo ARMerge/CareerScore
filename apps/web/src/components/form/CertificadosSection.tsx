@@ -62,10 +62,11 @@ export function CertificadosSection({ candidato, onChange }: SecaoProps) {
               onChange={(valor) => atualizar(certificado.idCertificado, { dataEmissao: valor })}
             />
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold text-ink-soft">
+              <label htmlFor={`arquivo-${certificado.idCertificado}`} className="mb-1.5 block text-xs font-semibold text-ink-soft">
                 Imagem ou PDF do certificado (opcional)
               </label>
               <input
+                id={`arquivo-${certificado.idCertificado}`}
                 type="file"
                 accept="image/*,.pdf"
                 onChange={(e) => {

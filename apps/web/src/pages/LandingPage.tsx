@@ -26,7 +26,7 @@ const criteriosExemplo = [
 ]
 
 const rotulo = 'font-mono text-xs uppercase tracking-[0.1em]'
-const botao = 'inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[0.625rem] px-6 text-[0.95rem] font-semibold transition sm:w-auto'
+const botao = 'inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-[0.625rem] px-6 text-[0.95rem] font-semibold transition duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] sm:w-auto'
 const container = 'mx-auto max-w-[1180px] px-[1.125rem] sm:px-6'
 
 /** Cartão ilustrativo: números fixos, identificados como exemplo. */

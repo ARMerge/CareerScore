@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { CONTAS_VISIVEIS } from '../../config/contas'
 import { Marca } from './Sidebar'
 
-const botaoConta = 'inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-semibold transition sm:px-4'
+const botaoConta = 'inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-semibold transition duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] sm:px-4'
 
 function Logo() {
   return (

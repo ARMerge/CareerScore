@@ -45,7 +45,7 @@ export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResu
             </div>
             <div className="mb-1 h-2 overflow-hidden rounded-full bg-line-soft">
               <div
-                className={`h-full rounded-full ${barra[tomDaNota(categoria.nota * 10)]}`}
+                className={`h-full origin-left animate-grow rounded-full ${barra[tomDaNota(categoria.nota * 10)]}`}
                 style={{ width: `${categoria.nota * 10}%` }}
               />
             </div>

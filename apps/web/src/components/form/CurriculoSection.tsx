@@ -52,7 +52,7 @@ export function CurriculoSection({ candidato, onChange, erros }: SecaoProps) {
           </button>
         </div>
       )}
-      {erro && <span className="text-xs text-[var(--color-score-low)]">{erro}</span>}
+      {erro && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erro}</span>}
       <p className="text-xs text-muted">O arquivo é usado para a checagem de ATS e fica somente neste navegador. Ele não é guardado: ao recarregar a página, anexe de novo.</p>
     </div>
   )

@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from 'react'
+import { useId, type SelectHTMLAttributes } from 'react'
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string
@@ -8,17 +8,21 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export function Select({ label, error, options, placeholder, id, className = '', ...props }: SelectProps) {
+  const gerado = useId()
+  const idCampo = id ?? gerado
+  const idAjuda = `${idCampo}-ajuda`
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={id} className="text-xs font-semibold text-ink-soft">
+        <label htmlFor={idCampo} className="text-xs font-semibold text-ink-soft">
           {label}
         </label>
       )}
       <select
-        id={id}
+        id={idCampo}
+        aria-describedby={error ? idAjuda : undefined}
         className={`rounded-lg border bg-canvas px-3 py-2.5 text-sm text-[var(--color-ink)]
-          outline-none transition-colors focus:border-[var(--color-primary)] focus:ring-2
+          transition-colors focus:border-[var(--color-primary)] focus:ring-2
           focus:ring-[var(--color-primary-soft)]
           ${error ? 'border-[var(--color-score-low)]' : 'border-field'} ${className}`}
         aria-invalid={!!error}
@@ -35,7 +39,7 @@ export function Select({ label, error, options, placeholder, id, className = '',
           </option>
         ))}
       </select>
-      {error && <span className="text-xs text-[var(--color-score-low)]">{error}</span>}
+      {error && <span id={idAjuda} role="alert" className="text-xs text-[var(--color-score-low)]">{error}</span>}
     </div>
   )
 }

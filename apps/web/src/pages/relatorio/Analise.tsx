@@ -89,7 +89,7 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
   const obrigatorios = checklist.filter((c) => c.importancia === 'obrigatorio')
 
   return (
-    <div className="grid grid-cols-1 gap-6">
+    <div className="entrada grid grid-cols-1 gap-6">
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">

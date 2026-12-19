@@ -14,8 +14,8 @@ interface Props {
 }
 
 const estiloInput =
-  'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-800 outline-none focus:border-neutral-500'
-const estiloInputErro = estiloInput.replace('border-neutral-300', 'border-red-400')
+  'w-full rounded-md border border-field bg-white px-3 py-2 text-sm text-neutral-800 focus:border-primary-strong'
+const estiloInputErro = estiloInput.replace('border-field', 'border-red-600')
 const estiloTextArea = `${estiloInput} resize-y`
 const estiloLabel = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-500'
 
@@ -66,7 +66,7 @@ function Campo({
       <span className={estiloLabel}>{label}</span>
       {area ? (
         <textarea
-          className={erro ? estiloTextArea.replace('border-neutral-300', 'border-red-400') : estiloTextArea}
+          className={erro ? estiloTextArea.replace('border-field', 'border-red-600') : estiloTextArea}
           rows={linhas}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -80,7 +80,7 @@ function Campo({
           data-campo-invalido={erro ? 'true' : undefined}
         />
       )}
-      {erro && <span className="mt-1 block text-xs text-red-600">{erro}</span>}
+      {erro && <span role="alert" className="mt-1 block text-xs text-red-600">{erro}</span>}
     </label>
   )
 }
@@ -175,7 +175,7 @@ export function CurriculoOtimizadoEditor({ curriculo, origens, secaoFoiEditada, 
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 rounded-lg bg-white p-8 shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:p-10">
+    <div className="folha-branca mx-auto flex max-w-3xl flex-col gap-6 rounded-lg bg-white p-8 shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:p-10">
       <p className="rounded-md bg-amber-50 p-3 text-xs text-amber-800">
         As alterações manuais são de responsabilidade do usuário. Revise todas as informações antes de utilizar o
         currículo em uma candidatura.
@@ -204,11 +204,12 @@ export function CurriculoOtimizadoEditor({ curriculo, origens, secaoFoiEditada, 
 
       <div>
         <CabecalhoSecao titulo="Habilidades técnicas" origem={origemDe('habilidadesTecnicas', origens.habilidadesTecnicas)} />
-        {erros.habilidadesResumo && <p className="mb-2 text-xs text-red-600">{erros.habilidadesResumo}</p>}
+        {erros.habilidadesResumo && <p role="alert" className="mb-2 text-xs text-red-600">{erros.habilidadesResumo}</p>}
         <div className="flex flex-col gap-2">
           {curriculo.habilidadesTecnicas.map((habilidade, i) => (
             <div key={i} className="flex gap-2">
               <input
+                aria-label={`Habilidade ${i + 1}`}
                 className={erros.habilidadesInvalidas.includes(i) ? estiloInputErro : estiloInput}
                 value={habilidade}
                 onChange={(e) => atualizarHabilidade(i, e.target.value)}
@@ -328,13 +329,14 @@ export function CurriculoOtimizadoEditor({ curriculo, origens, secaoFoiEditada, 
               <span className="mt-2 w-24 shrink-0 text-xs text-neutral-500">{link.tipo}</span>
               <div className="flex-1">
                 <input
+                  aria-label={`Endereço do link ${link.tipo}`}
                   className={erros.links[i] ? estiloInputErro : estiloInput}
                   value={link.url}
                   onChange={(e) => atualizarLink(i, e.target.value)}
                   onBlur={() => tratarBlurLink(i)}
                   data-campo-invalido={erros.links[i] ? 'true' : undefined}
                 />
-                {erros.links[i] && <span className="mt-1 block text-xs text-red-600">{erros.links[i]}</span>}
+                {erros.links[i] && <span role="alert" className="mt-1 block text-xs text-red-600">{erros.links[i]}</span>}
                 {avisoAjusteLink[i] && !erros.links[i] && (
                   <span className="mt-1 block text-xs text-emerald-700">{avisoAjusteLink[i]}</span>
                 )}

@@ -23,7 +23,7 @@ export function ScoreBreakdownChart({ detalhes }: { detalhes: PontuacaoDetalhes 
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-[var(--color-line-soft)]">
               <div
-                className={`h-full rounded-full ${barra[tomDaNota(percentual)]}`}
+                className={`h-full origin-left animate-grow rounded-full ${barra[tomDaNota(percentual)]}`}
                 style={{ width: `${percentual}%` }}
               />
             </div>

@@ -42,7 +42,7 @@ export function DateInput({ label, value, onChange, disabled }: DateInputProps) 
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           className="rounded-lg border border-field bg-canvas px-3 py-2.5
-            text-sm text-[var(--color-ink)] outline-none transition-colors focus:border-[var(--color-primary)]
+            text-sm text-[var(--color-ink)] transition-colors focus:border-[var(--color-primary)]
             focus:ring-2 focus:ring-[var(--color-primary-soft)] disabled:opacity-50"
         >
           <option value="" disabled hidden>
@@ -62,7 +62,7 @@ export function DateInput({ label, value, onChange, disabled }: DateInputProps) 
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="rounded-lg border border-field bg-canvas px-3 py-2.5
-            text-sm text-[var(--color-ink)] outline-none transition-colors focus:border-[var(--color-primary)]
+            text-sm text-[var(--color-ink)] transition-colors focus:border-[var(--color-primary)]
             focus:ring-2 focus:ring-[var(--color-primary-soft)] disabled:opacity-50"
         />
       )}

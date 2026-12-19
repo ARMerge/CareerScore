@@ -29,7 +29,7 @@
   --color-score-mid: #D4B04C;
   --color-score-mid-soft: rgba(212, 176, 76, 0.12);
   --color-score-low: #EF4444;
-  --color-score-low-soft: rgba(239, 68, 68, 0.14);
+  --color-score-low-soft: rgba(239, 68, 68, 0.12);
 
   --font-display: "Instrument Sans", system-ui, sans-serif;
   --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
@@ -39,6 +39,7 @@
   --radius-xl: 0.5rem;     /* cards */
   --radius-2xl: 0.5625rem;
 
+  --animate-rise: cs-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   --animate-fade: cs-fade 0.18s ease both;
   --animate-pop: cs-pop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -46,6 +47,9 @@
   --animate-draw: cs-draw 1.2s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: cs-float 11s ease-in-out infinite; /* só fora do app (landing) */
 
+  @keyframes cs-rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
   @keyframes cs-grow {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -99,6 +103,12 @@ body {
     outline-offset: 2px;
   }
 
+  /* Sobre a folha branca do currículo, o azul claro do foco quase some. */
+  .curriculo-papel :focus-visible,
+  .folha-branca :focus-visible {
+    outline-color: var(--color-primary-strong);
+  }
+
   .font-display {
     letter-spacing: -0.025em;
   }
@@ -115,6 +125,16 @@ body {
     border-radius: 3px;
   }
 }
+
+/* Entrada de tela: os blocos sobem em sequência. `backwards` não deixa
+   `transform` para trás, que prenderia os diálogos dentro do bloco. */
+.entrada > * {
+  animation: var(--animate-rise);
+}
+.entrada > :nth-child(2) { animation-delay: 60ms; }
+.entrada > :nth-child(3) { animation-delay: 120ms; }
+.entrada > :nth-child(4) { animation-delay: 180ms; }
+.entrada > :nth-child(n + 5) { animation-delay: 240ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -160,6 +180,12 @@ body {
 
   .print-reveal {
     display: block !important;
+  }
+
+  /* A impressão fotografa a tela na hora: nada pode estar no meio do caminho. */
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 
   /* Evita que o cabeçalho fixo e cards "flutuem" fora do fluxo normal na página impressa. */

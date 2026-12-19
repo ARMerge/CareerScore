@@ -39,7 +39,7 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
   const fonteRealVazia = meta?.statusFonteReal === 'vazia'
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="entrada grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="min-w-0 flex-1 basis-72 text-xs text-muted">
           {meta ? (

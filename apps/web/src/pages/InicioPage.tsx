@@ -11,7 +11,7 @@ import { tomDaNota } from '../components/ui/tomDaNota'
 import type { ResultadoProcessamento } from '../types/models'
 
 const sobretitulo = 'text-xs font-semibold uppercase tracking-wider text-muted'
-const botao = 'inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-semibold transition'
+const botao = 'inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97]'
 const botaoPrimario = `${botao} bg-primary-strong text-white hover:bg-primary-strong-hover`
 const botaoSecundario = `${botao} border border-button-line text-ink hover:border-button-line-hover hover:bg-canvas-elevated`
 const botaoDiscreto = `${botao} text-ink-soft hover:bg-canvas-elevated hover:text-ink`
@@ -45,7 +45,7 @@ function ResumoDaAnalise({ resultado }: { resultado: ResultadoProcessamento }) {
     .slice(0, 3)
 
   return (
-    <>
+    <div className="entrada">
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <div className="flex items-center gap-5">
@@ -85,7 +85,7 @@ function ResumoDaAnalise({ resultado }: { resultado: ResultadoProcessamento }) {
           Ver todas as vagas
         </Link>
       </Card>
-    </>
+    </div>
   )
 }
 
@@ -105,7 +105,7 @@ export function InicioPage() {
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-6">
+    <div className="entrada grid grid-cols-1 gap-6">
       <ol className="grid gap-3 md:grid-cols-3">
         {passos.map((passo, i) => (
           <li key={passo.titulo}>

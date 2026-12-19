@@ -32,7 +32,7 @@ export function Plano({ resultado }: { resultado: ResultadoProcessamento }) {
   })
 
   return (
-    <div className="grid grid-cols-1 gap-6">
+    <div className="entrada grid grid-cols-1 gap-6 print:gap-3">
       <ReportCard title="Plano de ação com progresso">
         <p className="-mt-3 mb-3 text-xs text-muted">
           {totalConcluidas} de {analise.planoAcao.length} tarefas concluídas neste navegador.
@@ -46,7 +46,7 @@ export function Plano({ resultado }: { resultado: ResultadoProcessamento }) {
           className="h-2 overflow-hidden rounded-full bg-line-soft"
         >
           <div
-            className="h-full rounded-full bg-score-high transition-all"
+            className="h-full origin-left animate-grow rounded-full bg-score-high transition-all"
             style={{ width: `${(totalConcluidas / Math.max(1, analise.planoAcao.length)) * 100}%` }}
           />
         </div>

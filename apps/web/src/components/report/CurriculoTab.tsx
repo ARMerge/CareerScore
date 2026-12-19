@@ -81,7 +81,7 @@ function CurriculoTabConteudo({
 
   return (
     <div className="print-reveal curriculo-tab" data-active={ativa ? 'true' : 'false'}>
-      <div className="grid gap-5">
+      <div className="entrada grid gap-5">
         <p className="text-sm text-ink-soft print:hidden">
           {foiEditado
             ? 'As alterações manuais são de responsabilidade do usuário. Revise todas as informações antes de utilizar o currículo em uma candidatura.'

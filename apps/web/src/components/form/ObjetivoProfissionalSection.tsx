@@ -135,7 +135,7 @@ export function ObjetivoProfissionalSection({ candidato, onChange, erros }: Seca
           <Chip marcado={objetivo.modo === 'definido'} onClick={() => definirModo('definido')}>Já sei o que quero</Chip>
           <Chip marcado={objetivo.modo === 'exploracao'} onClick={() => definirModo('exploracao')}>Ainda não sei</Chip>
         </div>
-        {erros.modo && <span className="text-xs text-score-low">{erros.modo}</span>}
+        {erros.modo && <span role="alert" className="text-xs text-score-low">{erros.modo}</span>}
       </fieldset>
 
       {objetivo.modo === 'definido' && (
@@ -177,7 +177,7 @@ export function ObjetivoProfissionalSection({ candidato, onChange, erros }: Seca
                     </Chip>
                   ))}
                 </div>
-                {erros[`modalidades_${indice}`] && <span className="text-xs text-[var(--color-score-low)]">{erros[`modalidades_${indice}`]}</span>}
+                {erros[`modalidades_${indice}`] && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros[`modalidades_${indice}`]}</span>}
               </fieldset>
 
               {opcao.modalidadesAceitas.length > 0 && (
@@ -202,12 +202,12 @@ export function ObjetivoProfissionalSection({ candidato, onChange, erros }: Seca
                       </Chip>
                     ))}
                   </div>
-                  {erros[`contratos_${indice}`] && <span className="text-xs text-[var(--color-score-low)]">{erros[`contratos_${indice}`]}</span>}
+                  {erros[`contratos_${indice}`] && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros[`contratos_${indice}`]}</span>}
                 </fieldset>
               )}
             </div>
           ))}
-          {erros.opcoes && <span className="text-xs text-[var(--color-score-low)]">{erros.opcoes}</span>}
+          {erros.opcoes && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros.opcoes}</span>}
           <Button variant="ghost" className="justify-self-start" disabled={objetivo.opcoes.length >= 3} onClick={adicionarOpcao}>
             Adicionar objetivo (até 3)
           </Button>
@@ -219,7 +219,7 @@ export function ObjetivoProfissionalSection({ candidato, onChange, erros }: Seca
           <p className="text-sm text-[var(--color-muted)]">
             Você pode continuar sem escolher cargo, área, nível ou tecnologia. O CareerScore usará competências, experiências, formação, idiomas, certificados e interesses para sugerir caminhos possíveis.
           </p>
-          {erros.preferenciasExploracao && <span className="text-xs text-[var(--color-score-low)]">{erros.preferenciasExploracao}</span>}
+          {erros.preferenciasExploracao && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros.preferenciasExploracao}</span>}
           <Input
             label="Interesses"
             placeholder="Ex: saúde, tecnologia, design, logística, educação"

@@ -25,14 +25,20 @@ export function AppShell() {
 
   useEffect(() => {
     if (!menuAberto) return
-    document.querySelector<HTMLElement>('#menu-lateral a')?.focus()
     function aoTeclar(e: KeyboardEvent) {
       if (e.key !== 'Escape') return
       setMenuAberto(false)
       botaoMenuRef.current?.focus()
     }
     window.addEventListener('keydown', aoTeclar)
-    return () => window.removeEventListener('keydown', aoTeclar)
+    // Ao alargar a janela o menu vira coluna fixa; não há mais o que prender.
+    const largo = window.matchMedia('(min-width: 1024px)')
+    const aoAlargar = () => largo.matches && setMenuAberto(false)
+    largo.addEventListener('change', aoAlargar)
+    return () => {
+      window.removeEventListener('keydown', aoTeclar)
+      largo.removeEventListener('change', aoAlargar)
+    }
   }, [menuAberto])
 
   function fecharMenu() {
@@ -68,7 +74,7 @@ export function AppShell() {
               <p className="text-sm text-ink-soft">{item.proximo.texto}</p>
               <Link
                 to={item.proximo.rota}
-                className="inline-flex min-h-10 items-center rounded-lg bg-primary-strong px-4 py-2 text-sm font-semibold text-white hover:bg-primary-strong-hover"
+                className="inline-flex min-h-10 items-center rounded-lg bg-primary-strong px-4 py-2 text-sm font-semibold text-white transition duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] hover:bg-primary-strong-hover"
               >
                 {item.proximo.rotulo} →
               </Link>

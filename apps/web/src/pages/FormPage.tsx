@@ -86,7 +86,7 @@ export function FormPage({ onConcluir }: FormPageProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="entrada space-y-6">
       {!resultado && (
         <p className="max-w-2xl text-sm text-ink-soft">
           Preencha seu perfil em etapas. Só o essencial é obrigatório; quanto mais você informar, mais precisa fica a análise.
@@ -102,7 +102,7 @@ export function FormPage({ onConcluir }: FormPageProps) {
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
           <div
-            className="h-full origin-left rounded-full bg-score-high transition-all duration-300"
+            className="h-full origin-left animate-grow rounded-full bg-score-high transition-all duration-300"
             style={{ width: `${(atendidas / obrigatorias.length) * 100}%` }}
           />
         </div>

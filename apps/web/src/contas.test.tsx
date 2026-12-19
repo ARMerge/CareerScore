@@ -36,8 +36,8 @@ describe('telas de conta atrás da flag', () => {
     const inicial = await abrir('/', true)
     expect(inicial).toContain('href="/entrar"')
     expect(inicial).toContain('href="/criar-conta"')
-    expect(await abrir('/criar-conta', true)).toContain('Em breve')
-    expect(await abrir('/entrar', true)).toContain('Em breve')
+    expect(await abrir('/criar-conta', true)).toContain('Continuar sem conta')
+    expect(await abrir('/entrar', true)).toContain('Continuar sem conta')
   })
 
   it('desligada: nem botões nem rotas', async () => {
@@ -46,7 +46,7 @@ describe('telas de conta atrás da flag', () => {
       const html = await abrir(rota, false)
       expect(html).toContain('Descubra o que falta')
       expect(html).not.toContain('href="/entrar"')
-      expect(html).not.toContain('Em breve')
+      expect(html).not.toContain('Continuar sem conta')
     }
   })
 })

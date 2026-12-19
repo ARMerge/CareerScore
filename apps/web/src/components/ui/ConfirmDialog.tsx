@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useFocoPreso } from '../../hooks/useFocoPreso'
 import { Button } from './Button'
 
 interface AcaoDialogo {
@@ -23,6 +24,9 @@ interface ConfirmDialogProps {
  * de window.confirm(), que só oferece "OK/Cancelar" fixos pelo navegador.
  */
 export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecundaria, onFechar }: ConfirmDialogProps) {
+  const caixaRef = useRef<HTMLDivElement>(null)
+  useFocoPreso(caixaRef, aberto)
+
   useEffect(() => {
     if (!aberto) return
     function aoTeclar(e: KeyboardEvent) {
@@ -40,6 +44,7 @@ export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecu
       onClick={onFechar}
     >
       <div
+        ref={caixaRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-titulo"

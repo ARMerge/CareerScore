@@ -20,7 +20,7 @@ export function MarketPatternChart({ itens }: { itens: ItemPadraoMercado[] }) {
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-line)]">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full origin-left animate-grow rounded-full transition-all duration-500"
                 style={{
                   width: `${item.frequenciaPercentual}%`,
                   background: item.candidatoPossui ? 'var(--color-score-high)' : 'var(--color-score-mid)',

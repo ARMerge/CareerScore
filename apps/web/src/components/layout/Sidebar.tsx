@@ -1,8 +1,10 @@
+import { useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Lock, RotateCcw, X } from 'lucide-react'
 import { itensNavegacao } from '../../config/navegacao'
 import { useAnalise } from '../../hooks/useAnalise'
 import { usePerfil } from '../../hooks/usePerfil'
+import { useFocoPreso } from '../../hooks/useFocoPreso'
 
 export function Marca() {
   return (
@@ -25,6 +27,8 @@ export function Sidebar({ aberto, onFechar }: SidebarProps) {
   const { pathname } = useLocation()
   const { resultado, reiniciar } = useAnalise()
   const { candidato } = usePerfil()
+  const menuRef = useRef<HTMLElement>(null)
+  useFocoPreso(menuRef, aberto)
   const nome = candidato.nome.trim()
   const iniciais = nome ? nome.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() : '?'
   const objetivo = candidato.objetivoProfissional.modo === 'exploracao'
@@ -34,6 +38,10 @@ export function Sidebar({ aberto, onFechar }: SidebarProps) {
   return (
     <aside
       id="menu-lateral"
+      ref={menuRef}
+      role={aberto ? 'dialog' : undefined}
+      aria-modal={aberto || undefined}
+      aria-label={aberto ? 'Menu' : undefined}
       className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col justify-between overflow-y-auto border-r border-line-soft bg-canvas-raised transition-transform duration-200 lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 print:hidden ${
         aberto ? 'visible translate-x-0' : 'invisible -translate-x-full'
       }`}
@@ -73,8 +81,8 @@ export function Sidebar({ aberto, onFechar }: SidebarProps) {
                   className={`${linha} border-l-2 font-medium transition ${
                     atual
                       ? 'border-primary bg-canvas-elevated font-semibold text-ink'
-                      : 'border-transparent text-ink-soft hover:translate-x-[3px] hover:bg-hover hover:text-ink'
-                  } ${bloqueado ? 'opacity-50' : ''}`}
+                      : `border-transparent hover:translate-x-[3px] hover:bg-hover hover:text-ink ${bloqueado ? 'text-muted' : 'text-ink-soft'}`
+                  }`}
                 >
                   <Icone className={`h-4 w-4 shrink-0 ${atual ? 'text-primary' : ''}`} aria-hidden="true" />
                   <span className="flex-1">{item.rotulo}</span>
