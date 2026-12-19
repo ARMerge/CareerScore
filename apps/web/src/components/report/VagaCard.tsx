@@ -2,13 +2,14 @@ import { useState } from 'react'
 import type { VagaRecomendada } from '../../types/compatibilidade'
 import type { RecomendacaoCandidatura } from '../../types/compatibilidade'
 import { Badge } from '../ui/Badge'
+import { Button } from '../ui/Button'
 import { formatarSenioridadeVaga } from '../../services/senioridadeVagaService'
 
 const labelRecomendacao: Record<RecomendacaoCandidatura, string> = {
-  recomendada: '✅ Candidatura recomendada',
-  recomendada_com_ressalvas: '👍 Recomendada com ressalvas',
-  avaliar_com_cuidado: '🤔 Avaliar com cuidado',
-  nao_recomendada: '⚠️ Não recomendada',
+  recomendada: 'Candidatura recomendada',
+  recomendada_com_ressalvas: 'Recomendada com ressalvas',
+  avaliar_com_cuidado: 'Avaliar com cuidado',
+  nao_recomendada: 'Não recomendada',
 }
 
 const tonePorRecomendacao: Record<RecomendacaoCandidatura, 'high' | 'primary' | 'mid' | 'low'> = {
@@ -71,32 +72,28 @@ export function VagaCard({ recomendacao }: { recomendacao: VagaRecomendada }) {
 
   return (
     <article
-      className={`cursor-pointer rounded-xl border bg-[var(--color-canvas-raised)] p-5 transition-colors ${
-        expandida ? 'border-[var(--color-primary)]' : 'border-[var(--color-line)] hover:border-[var(--color-primary)]'
+      className={`rounded-xl border bg-canvas-raised p-5 transition-colors ${
+        expandida ? 'border-primary' : 'border-line-soft hover:border-line'
       }`}
-      onClick={() => setExpandida((atual) => !atual)}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-60">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            {vaga.fonte.tipo === 'demonstracao' && <Badge tone="mid">🧪 Demonstração</Badge>}            {vaga.publico === 'exclusiva_pcd' && <Badge tone="primary">Exclusiva para PcD</Badge>}
-
+            {vaga.fonte.tipo === 'demonstracao' && <Badge tone="mid">Demonstração</Badge>}
+            {vaga.publico === 'exclusiva_pcd' && <Badge tone="primary">Exclusiva para PcD</Badge>}
             <Badge tone={tonePorRecomendacao[compatibilidade.recomendacaoCandidatura]}>
               {labelRecomendacao[compatibilidade.recomendacaoCandidatura]}
             </Badge>
           </div>
-          <h3 className="font-display text-base font-semibold text-[var(--color-ink)]">{vaga.empresa}</h3>
-          <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{vaga.titulo}</p>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">
+          <h3 className="font-display text-base font-bold">{vaga.titulo}</h3>
+          <p className="mt-1 text-sm text-ink-soft">{vaga.empresa}</p>
+          <p className="mt-1 text-xs text-muted">
             Fonte: {vaga.fonte.nome} · Publicada em {formatarDataPublicacao(vaga.dataPublicacao)}
           </p>
         </div>
         <div className="text-right">
-          <p className="font-mono text-4xl font-black leading-none text-[var(--color-primary)]">
-            {compatibilidade.compatibilidadeGeral}%
-          </p>
-          <p className="mt-1 text-xs text-[var(--color-muted)]">compatível</p>
-          <p className="mt-1 text-[11px] text-[var(--color-muted)]">confiança {compatibilidade.confiabilidade.percentual}%</p>
+          <p className="font-display text-3xl font-bold text-primary-bright">{compatibilidade.compatibilidadeGeral}%</p>
+          <p className="text-xs text-muted">compatível · confiança {compatibilidade.confiabilidade.percentual}%</p>
         </div>
       </div>
 
@@ -114,11 +111,16 @@ export function VagaCard({ recomendacao }: { recomendacao: VagaRecomendada }) {
         </Badge>
       </div>
 
-      <div
-        className="print-reveal mt-5 border-t border-[var(--color-line)] pt-5"
-        data-active={expandida ? 'true' : 'false'}
-        onClick={(e) => e.stopPropagation()}
+      <Button
+        variant="secondary"
+        className="mt-4 print:hidden"
+        aria-expanded={expandida}
+        onClick={() => setExpandida((atual) => !atual)}
       >
+        {expandida ? 'Fechar detalhes' : 'Ver detalhes'}
+      </Button>
+
+      <div className="print-reveal mt-4 border-t border-line-soft pt-4" data-active={expandida ? 'true' : 'false'}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg bg-[var(--color-well)] p-4">
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">Nível</p>
@@ -135,7 +137,7 @@ export function VagaCard({ recomendacao }: { recomendacao: VagaRecomendada }) {
           {compatibilidade.impeditivos.length > 0 && (
             <div className="mt-4 rounded-lg bg-[var(--color-score-low-soft)] p-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-score-low)]">
-                ⚠️ Possíveis impeditivos
+                Possíveis impeditivos
               </p>
               <ul className="flex flex-col gap-1 text-sm text-[var(--color-ink-soft)]">
                 {compatibilidade.impeditivos.map((imp) => (
@@ -275,7 +277,6 @@ export function VagaCard({ recomendacao }: { recomendacao: VagaRecomendada }) {
                 href={vaga.urlOriginal}
                 target="_blank"
                 rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
                 className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-bold text-[var(--color-canvas)] hover:bg-[var(--color-primary-dark)] hover:text-white"
               >
                 Ver vaga →
@@ -284,9 +285,6 @@ export function VagaCard({ recomendacao }: { recomendacao: VagaRecomendada }) {
           </div>
         </div>
 
-      <p className="mt-4 text-right text-xs text-[var(--color-muted)]">
-        {expandida ? '▲ Fechar detalhes' : '▼ Ver detalhes'}
-      </p>
     </article>
   )
 }

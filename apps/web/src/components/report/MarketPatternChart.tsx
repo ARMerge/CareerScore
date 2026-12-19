@@ -9,13 +9,13 @@ export function MarketPatternChart({ itens }: { itens: ItemPadraoMercado[] }) {
 
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         {itens.map((item) => (
-          <div key={item.competencia} className="rounded-lg bg-[var(--color-well)] p-3">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+          <div key={item.competencia} >
+            <div className="mb-1 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--color-ink)]">{item.competencia}</span>
-              <span className={item.candidatoPossui ? 'text-[var(--color-score-high)]' : 'text-[var(--color-score-mid)]'}>
-                {item.candidatoPossui ? '✅' : '📌'}
+              <span className={`text-xs ${item.candidatoPossui ? 'text-score-high' : 'text-score-mid'}`}>
+                {item.candidatoPossui ? 'você tem' : 'falta'}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-line)]">

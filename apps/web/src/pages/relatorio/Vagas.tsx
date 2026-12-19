@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react'
 import type { ResultadoProcessamento } from '../../types/models'
 import { useAnalise } from '../../hooks/useAnalise'
 import { ReportCard } from '../../components/report/ReportCard'
@@ -16,12 +17,6 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
   const { candidato, recomendacoes } = resultado
   const nivelAtual = rotuloNivelAtual(candidato)
   const faixas = faixasCompatibilidade
-  const toneParaClasses: Record<string, string> = {
-    high: 'border-score-high/25 bg-score-high/10 text-[var(--color-score-high)]',
-    primary: 'border-primary/25 bg-primary/10 text-[var(--color-primary)]',
-    mid: 'border-score-mid/25 bg-score-mid/10 text-[var(--color-score-mid)]',
-    low: 'border-score-low/25 bg-score-low/10 text-[var(--color-score-low)]',
-  }
 
   const padraoMercado = resultado.padraoMercado ?? []
   const areaCandidato = resolverAreaDoCandidato(candidato)
@@ -45,8 +40,8 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] px-4 py-3 print:hidden">
-        <div className="text-xs text-[var(--color-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div className="min-w-0 flex-1 basis-72 text-xs text-muted">
           {meta ? (
             <>
               {meta.usouFallback || temVagasDemonstracao ? (
@@ -71,17 +66,18 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
               {meta.deCache ? ' (em cache)' : ''}
               {temVagasReais
                 ? '. Confirme disponibilidade no link original antes de se candidatar.'
-                : '. Resultados de demonstracao nao devem ser usados para candidatura.'}
+                : '. Resultados de demonstração não devem ser usados para candidatura.'}
             </>
           ) : (
             'Buscando vagas...'
           )}
         </div>
         <Button
-          variant="ghost"
+          variant="secondary"
           onClick={() => atualizarVagas()}
           title="Atualizar consulta novamente a fonte de vagas e pode consumir parte da cota gratuita."
         >
+          <RefreshCw className="size-4 shrink-0" aria-hidden="true" />
           Atualizar vagas
         </Button>
       </div>
@@ -121,6 +117,8 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
         </div>
       )}
 
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:col-span-8">
       {recomendacoes.length === 0 && (
         <ReportCard title="Nenhuma vaga disponível para esta consulta">
           <p className="text-sm leading-relaxed text-[var(--color-ink-soft)]">
@@ -143,19 +141,25 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
 
         return (
           <div key={faixa.chave} className="grid gap-3">
-            <div className={`rounded-xl border px-4 py-3 text-sm ${toneParaClasses[faixa.tone]}`}>
-              <strong>{usaTituloDemo ? faixa.tituloDemo : faixa.tituloReal}:</strong>{' '}
-              {usaTituloDemo ? faixa.descricaoDemo : faixa.descricaoReal}
+            <div>
+              <h2 className="font-display font-bold">{usaTituloDemo ? faixa.tituloDemo : faixa.tituloReal}</h2>
+              <p className="text-xs text-muted">{usaTituloDemo ? faixa.descricaoDemo : faixa.descricaoReal}</p>
             </div>
             {vagasDaFaixa.map((recomendacao) => <VagaCard key={recomendacao.vaga.id} recomendacao={recomendacao} />)}
           </div>
         )
       })}
 
+      </div>
+      <div className="grid gap-6 lg:col-span-4">
+      <ReportCard title="Padrões do mercado para seu perfil">
+        <MarketPatternChart itens={padraoMercado} />
+      </ReportCard>
+
       <ReportCard title="Onde monitorar vagas agora">
-        <div className="flex flex-col gap-2">
+        <div>
           {plataformas.map((plataforma) => (
-            <div key={plataforma.nome} className="rounded-lg bg-[var(--color-well)] p-3">
+            <div key={plataforma.nome} className="border-t border-line-soft py-2">
               {plataforma.url ? (
                 <a
                   href={plataforma.url}
@@ -174,19 +178,16 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
         </div>
       </ReportCard>
 
-      <ReportCard title="Padrões do mercado para seu perfil">
-        <MarketPatternChart itens={padraoMercado} />
-      </ReportCard>
-
-
       <ReportCard title="Resumo dos filtros usados">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3">
           <SmallStat label="Recência" value="Até 45 dias" />
           <SmallStat label="Modalidade" value={candidato.modalidadesPreferidas.join(', ') || 'Sem preferência informada'} />
           <SmallStat label="Nível" value={nivelAtual} />
           <SmallStat label="Área considerada" value={areaCandidato?.nome ?? 'Não identificada'} />
         </div>
       </ReportCard>
+      </div>
+      </div>
     </div>
   )
 }
