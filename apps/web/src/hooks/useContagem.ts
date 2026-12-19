@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 /**
  * Número que sobe de 0 até o valor, para acompanhar o desenho de um anel.
@@ -19,9 +20,19 @@ export function useContagem(alvo: number, repeticao = 0, duracaoMs = 1200): numb
       setValor(Math.round(alvo * (1 - (1 - t) ** 3)))
       if (t < 1) quadro = requestAnimationFrame(passo)
     }
+    // A impressão fotografa a tela na hora: sem isto, o PDF sairia com um número
+    // intermediário.
+    function concluir() {
+      cancelAnimationFrame(quadro)
+      flushSync(() => setValor(alvo))
+    }
     setValor(0)
     quadro = requestAnimationFrame(passo)
-    return () => cancelAnimationFrame(quadro)
+    window.addEventListener('beforeprint', concluir)
+    return () => {
+      cancelAnimationFrame(quadro)
+      window.removeEventListener('beforeprint', concluir)
+    }
   }, [alvo, repeticao, duracaoMs])
 
   return valor
