@@ -17,7 +17,7 @@ export function CurriculoOtimizadoView({ curriculo }: { curriculo: CurriculoOtim
     curriculo
 
   return (
-    <div className="mx-auto max-w-3xl rounded-lg bg-white p-8 text-neutral-800 shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:p-10">
+    <div className="curriculo-papel mx-auto max-w-3xl rounded-lg bg-white p-8 text-neutral-800 shadow-[0_1px_3px_rgba(0,0,0,0.3)] sm:p-10">
       <header className="mb-6 border-b border-neutral-300 pb-4">
         <h2 className="font-display text-2xl font-bold text-neutral-900">{contato.nome || 'Nome não informado'}</h2>
         <p className="mt-1 text-sm text-neutral-600">

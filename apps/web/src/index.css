@@ -175,9 +175,23 @@ body {
   }
 
   /* Modo dedicado: exportar apenas o currículo ATS otimizado (ver exportService). */
-  body[data-modo-impressao='curriculo'] header,
+  /* Sem regra para header: o cabeçalho com nome e contato é um. O da
+     interface já sai da impressão por print:hidden. */
   body[data-modo-impressao='curriculo'] nav {
     display: none !important;
+  }
+
+  /* O currículo sai como documento: folha branca, sem moldura. */
+  html:has(body[data-modo-impressao='curriculo']),
+  body[data-modo-impressao='curriculo'],
+  body[data-modo-impressao='curriculo'] #root > div {
+    background: #ffffff !important;
+  }
+
+  body[data-modo-impressao='curriculo'] .curriculo-papel {
+    max-width: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
   }
 
   body[data-modo-impressao='curriculo'] .print-reveal:not(.curriculo-tab) {

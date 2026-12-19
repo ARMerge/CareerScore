@@ -156,7 +156,7 @@ function CurriculoTabConteudo({
           exportação em PDF (relatório completo ou só o currículo) sempre usa a versão
           atual (editada ou não), independentemente do modo em que a tela estava.
         */}
-        <div className="print-reveal" data-active={modo === 'visualizar' ? 'true' : 'false'}>
+        <div className="print-reveal curriculo-tab" data-active={modo === 'visualizar' ? 'true' : 'false'}>
           <CurriculoOtimizadoView curriculo={curriculo} />
         </div>
         </div>
