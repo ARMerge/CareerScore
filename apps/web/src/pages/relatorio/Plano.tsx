@@ -1,7 +1,6 @@
 import type { ResultadoProcessamento } from '../../types/models'
 import { useAnalise } from '../../hooks/useAnalise'
 import { usePlanoConcluidas } from '../../hooks/usePlanoConcluidas'
-import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { ReportCard } from '../../components/report/ReportCard'
 import { SmallStat } from '../../components/report/SmallStat'
@@ -20,10 +19,10 @@ export function Plano({ resultado }: { resultado: ResultadoProcessamento }) {
     const alvo = new Date(`${prazo}T00:00:00`)
     return Math.round((alvo.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24))
   }
-  const fases: Array<{ titulo: string; cor: string; tarefas: typeof analise.planoAcao }> = [
-    { titulo: 'Esta semana', cor: 'var(--color-score-low)', tarefas: [] },
-    { titulo: 'Próximas semanas', cor: 'var(--color-score-mid)', tarefas: [] },
-    { titulo: 'Este mês e além', cor: 'var(--color-primary)', tarefas: [] },
+  const fases: Array<{ titulo: string; tarefas: typeof analise.planoAcao }> = [
+    { titulo: 'Esta semana', tarefas: [] },
+    { titulo: 'Próximas semanas', tarefas: [] },
+    { titulo: 'Este mês e além', tarefas: [] },
   ]
   analise.planoAcao.forEach((tarefa) => {
     const dias = diasAte(tarefa.prazo)
@@ -33,31 +32,33 @@ export function Plano({ resultado }: { resultado: ResultadoProcessamento }) {
   })
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-6">
       <ReportCard title="Plano de ação com progresso">
-        <p className="text-sm text-[var(--color-muted)]">
+        <p className="-mt-3 mb-3 text-xs text-muted">
           {totalConcluidas} de {analise.planoAcao.length} tarefas concluídas neste navegador.
         </p>
+        <div
+          role="progressbar"
+          aria-label="Tarefas concluídas"
+          aria-valuemin={0}
+          aria-valuemax={analise.planoAcao.length}
+          aria-valuenow={totalConcluidas}
+          className="h-2 overflow-hidden rounded-full bg-line-soft"
+        >
+          <div
+            className="h-full rounded-full bg-score-high transition-all"
+            style={{ width: `${(totalConcluidas / Math.max(1, analise.planoAcao.length)) * 100}%` }}
+          />
+        </div>
+        {fases
+          .filter((fase) => fase.tarefas.length > 0)
+          .map((fase) => (
+            <div key={fase.titulo}>
+              <h3 className="mb-1 mt-5 text-sm font-semibold">{fase.titulo}</h3>
+              <PlanoAcaoList tarefas={fase.tarefas} concluidas={tarefasConcluidas} onAlternarConclusao={alternarConclusao} />
+            </div>
+          ))}
       </ReportCard>
-
-      {fases
-        .filter((fase) => fase.tarefas.length > 0)
-        .map((fase) => (
-          <Card
-            key={fase.titulo}
-            className="rounded-xl p-5"
-            style={{ borderLeft: `3px solid ${fase.cor}` }}
-          >
-            <h2 className="mb-4 font-display text-base font-semibold" style={{ color: fase.cor }}>
-              {fase.titulo}
-            </h2>
-            <PlanoAcaoList
-              tarefas={fase.tarefas}
-              concluidas={tarefasConcluidas}
-              onAlternarConclusao={alternarConclusao}
-            />
-          </Card>
-        ))}
 
       <ReportCard title="Prioridade prática">
         <div className="grid gap-3 lg:grid-cols-3">

@@ -16,16 +16,14 @@ interface PlanoAcaoListProps {
 
 export function PlanoAcaoList({ tarefas, concluidas = {}, onAlternarConclusao }: PlanoAcaoListProps) {
   return (
-    <ol className="flex flex-col gap-3">
-      {tarefas.map((tarefa, i) => {
+    <ol>
+      {tarefas.map((tarefa) => {
         const concluida = Boolean(concluidas[tarefa.idPlano])
 
         return (
           <li
             key={tarefa.idPlano}
-            className={`flex items-start gap-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] p-4 ${
-              concluida ? 'opacity-70' : ''
-            }`}
+            className={`flex items-start gap-3 border-t border-line-soft py-3 ${concluida ? 'opacity-70' : ''}`}
           >
             <input
               type="checkbox"
@@ -34,7 +32,6 @@ export function PlanoAcaoList({ tarefas, concluidas = {}, onAlternarConclusao }:
               className="mt-1 h-4 w-4"
               aria-label={`Marcar ${tarefa.titulo} como concluído`}
             />
-            <span className="font-mono text-sm text-[var(--color-muted)]">{String(i + 1).padStart(2, '0')}</span>
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className={`text-sm font-semibold text-[var(--color-ink)] ${concluida ? 'line-through' : ''}`}>
