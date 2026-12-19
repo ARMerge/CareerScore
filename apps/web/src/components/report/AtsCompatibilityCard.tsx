@@ -4,6 +4,13 @@ import { tomDaNota } from '../ui/tomDaNota'
 const barra = { high: 'bg-score-high', mid: 'bg-score-mid', low: 'bg-score-low' }
 
 export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResult }) {
+  // Explicação repetida aparece uma vez, acima da lista, e não em cada linha.
+  const porTexto = new Map<string, string[]>()
+  for (const { justificativa, nome } of resultado.categorias) {
+    porTexto.set(justificativa, [...(porTexto.get(justificativa) ?? []), nome])
+  }
+  const repetidas = [...porTexto].filter(([, nomes]) => nomes.length > 1)
+
   return (
     <div className="flex flex-col gap-4">
       <p className="-mt-3 text-xs text-muted">ATS: programas que filtram currículos antes de uma pessoa ler.</p>
@@ -20,6 +27,15 @@ export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResu
         </p>
       )}
 
+      {repetidas.map(([texto, nomes]) => (
+        <p key={texto} className="text-sm text-ink-soft">
+          <span className="font-semibold">
+            {nomes.length === resultado.categorias.length ? 'Em todas as categorias' : `Em ${nomes.join(', ')}`}:
+          </span>{' '}
+          {texto}
+        </p>
+      ))}
+
       <ul>
         {resultado.categorias.map((categoria) => (
           <li key={categoria.chave} className="border-t border-line-soft py-3">
@@ -33,7 +49,9 @@ export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResu
                 style={{ width: `${categoria.nota * 10}%` }}
               />
             </div>
-            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{categoria.justificativa}</p>
+            {porTexto.get(categoria.justificativa)?.length === 1 && (
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{categoria.justificativa}</p>
+            )}
             {categoria.recomendacoes.length > 0 && (
               <ul className="mt-2 flex flex-col gap-1">
                 {categoria.recomendacoes.map((recomendacao) => (
