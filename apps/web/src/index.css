@@ -168,10 +168,21 @@ body {
     backdrop-filter: none !important;
   }
 
-  /* Evita quebrar um card no meio entre duas páginas quando possível. */
-  .rounded-2xl,
-  .rounded-xl {
+  /* Cards longos podem continuar na página seguinte; o que não se parte é a
+     linha de lista, e um título não fica sozinho no fim da folha. */
+  li,
+  .break-inside-avoid {
     break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  /* No relatório completo, o currículo começa em folha própria. */
+  body:not([data-modo-impressao='curriculo']) .curriculo-papel {
+    break-before: page;
   }
 
   /* Modo dedicado: exportar apenas o currículo ATS otimizado (ver exportService). */
