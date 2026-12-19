@@ -163,24 +163,24 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
           <ScoreBreakdownChart detalhes={analise.pontuacaoDetalhes} />
         </ReportCard>
         <div className="grid gap-6 lg:col-span-5">
-          <ReportCard title="Benchmark da área">
+          <ReportCard title="Benchmark da área" className="break-inside-avoid">
             <BenchmarkCard analise={analise} area={candidato.areaInteresse.nome} />
           </ReportCard>
-          <ReportCard title="Histórico do score">
+          <ReportCard title="Histórico do score" className="break-inside-avoid">
             <ScoreHistoryChart historico={historico} />
           </ReportCard>
         </div>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <ReportCard title="Pontos fortes">
+        <ReportCard title="Pontos fortes" className="break-inside-avoid">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             {analise.pontosFortes.map((ponto) => (
               <li key={ponto}>{ponto}</li>
             ))}
           </ul>
         </ReportCard>
-        <ReportCard title="Pontos de melhoria">
+        <ReportCard title="Pontos de melhoria" className="break-inside-avoid">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             {analise.pontosMelhorar.map((ponto) => (
               <li key={ponto}>{ponto}</li>
@@ -190,14 +190,14 @@ export function Analise({ resultado }: { resultado: ResultadoProcessamento }) {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <ReportCard title="Sugestões para o currículo">
+        <ReportCard title="Sugestões para o currículo" className="break-inside-avoid">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             {analise.sugestoesCurriculo.map((ponto) => (
               <li key={ponto}>{ponto}</li>
             ))}
           </ul>
         </ReportCard>
-        <ReportCard title="Competências faltantes">
+        <ReportCard title="Competências faltantes" className="break-inside-avoid">
           <div className="flex flex-wrap gap-2">
             {analise.competenciasFaltantes.length === 0 ? (
               <Badge tone="high">Nenhuma lacuna crítica identificada.</Badge>

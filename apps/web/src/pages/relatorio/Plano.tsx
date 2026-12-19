@@ -60,7 +60,7 @@ export function Plano({ resultado }: { resultado: ResultadoProcessamento }) {
           ))}
       </ReportCard>
 
-      <ReportCard title="Prioridade prática">
+      <ReportCard title="Prioridade prática" className="break-inside-avoid">
         <div className="grid gap-3 lg:grid-cols-3">
           <SmallStat label="Agora" value="Executar tarefas de alta prioridade e candidatar nas vagas elegíveis." />
           <SmallStat label="Próximas semanas" value="Fechar competências faltantes que aparecem no relatório." />

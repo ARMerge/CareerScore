@@ -180,6 +180,20 @@ body {
     break-after: avoid;
   }
 
+  /* Sem isto, quem extrai o texto do PDF (inclusive filtros de currículo) lê
+     "MarinaCosta" e perde algarismos tabulares e as ligaduras de "fi" e "fl". */
+  * {
+    font-variant-numeric: normal !important;
+    font-variant-ligatures: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    letter-spacing: normal !important;
+  }
+
   /* No relatório completo, o currículo começa em folha própria. */
   body:not([data-modo-impressao='curriculo']) .curriculo-papel {
     break-before: page;

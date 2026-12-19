@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import type { CurriculoOtimizadoResult } from '../../types/engine'
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+/** `vazia`: a seção só tem um aviso para quem usa o app; fica na tela e não sai no PDF. */
+function Secao({ titulo, vazia = false, children }: { titulo: string; vazia?: boolean; children: ReactNode }) {
   return (
-    <section className="break-inside-avoid">
+    <section className={vazia ? 'print:hidden' : 'break-inside-avoid'}>
       <h3 className="mb-2 border-b border-neutral-300 pb-1 text-xs font-bold uppercase tracking-wide text-neutral-500">
         {titulo}
       </h3>
@@ -32,7 +33,7 @@ export function CurriculoOtimizadoView({ curriculo }: { curriculo: CurriculoOtim
           </Secao>
         )}
 
-        <Secao titulo="Habilidades técnicas">
+        <Secao titulo="Habilidades técnicas" vazia={habilidadesTecnicas.length === 0}>
           {habilidadesTecnicas.length === 0 ? (
             <p className="text-sm text-neutral-500">Nenhuma competência técnica cadastrada ainda.</p>
           ) : (
@@ -47,7 +48,7 @@ export function CurriculoOtimizadoView({ curriculo }: { curriculo: CurriculoOtim
           )}
         </Secao>
 
-        <Secao titulo="Projetos">
+        <Secao titulo="Projetos" vazia={projetos.length === 0}>
           {projetos.length === 0 ? (
             <p className="text-sm text-neutral-500">
               Nenhum projeto público com dados suficientes para incluir automaticamente ainda. Conecte um GitHub com
@@ -75,7 +76,7 @@ export function CurriculoOtimizadoView({ curriculo }: { curriculo: CurriculoOtim
           )}
         </Secao>
 
-        <Secao titulo="Experiência profissional">
+        <Secao titulo="Experiência profissional" vazia={experiencias.length === 0}>
           {experiencias.length === 0 ? (
             <p className="text-sm text-neutral-500">Nenhuma experiência cadastrada ainda.</p>
           ) : (
@@ -101,7 +102,7 @@ export function CurriculoOtimizadoView({ curriculo }: { curriculo: CurriculoOtim
           )}
         </Secao>
 
-        <Secao titulo="Formação">
+        <Secao titulo="Formação" vazia={formacao.length === 0}>
           {formacao.length === 0 ? (
             <p className="text-sm text-neutral-500">Nenhuma formação cadastrada ainda.</p>
           ) : (

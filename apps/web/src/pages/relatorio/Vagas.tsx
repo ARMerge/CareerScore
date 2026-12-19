@@ -152,7 +152,7 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
 
       </div>
       <div className="grid gap-6 lg:col-span-4">
-      <ReportCard title="Padrões do mercado para seu perfil">
+      <ReportCard title="Padrões do mercado para seu perfil" className="break-inside-avoid">
         <MarketPatternChart itens={padraoMercado} />
       </ReportCard>
 
@@ -178,7 +178,7 @@ export function Vagas({ resultado }: { resultado: ResultadoProcessamento }) {
         </div>
       </ReportCard>
 
-      <ReportCard title="Resumo dos filtros usados">
+      <ReportCard title="Resumo dos filtros usados" className="break-inside-avoid">
         <div className="grid gap-3">
           <SmallStat label="Recência" value="Até 45 dias" />
           <SmallStat label="Modalidade" value={candidato.modalidadesPreferidas.join(', ') || 'Sem preferência informada'} />

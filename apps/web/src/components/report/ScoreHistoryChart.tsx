@@ -39,7 +39,7 @@ export function ScoreHistoryChart({ historico }: { historico: HistoricoScoreItem
   const path = coordenadas.map((ponto, index) => `${index === 0 ? 'M' : 'L'} ${ponto.x} ${ponto.y}`).join(' ')
 
   return (
-    <div>
+    <div className="break-inside-avoid">
       <p className="mb-4 text-sm text-[var(--color-ink-soft)]">{montarResumo(historico)}</p>
       {possuiModeloAnterior && (
         <p className="mb-3 text-xs text-[var(--color-muted)]">
