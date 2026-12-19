@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { ResultadoProcessamento } from '../../types/models'
 import type { CurriculoOtimizadoResult } from '../../types/engine'
 import { useCurriculoEditavel } from '../../hooks/useCurriculoEditavel'
@@ -8,6 +8,8 @@ import { CurriculoComparador } from './CurriculoComparador'
 import { CurriculoResumoMelhorias } from './CurriculoResumoMelhorias'
 import { ReportCard } from './ReportCard'
 import { Button } from '../ui/Button'
+import { Abas } from '../ui/Abas'
+import { Download } from 'lucide-react'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { exportService } from '../../services/exportService'
 import { contarProblemas } from '../../services/curriculoValidacaoService'
@@ -15,27 +17,31 @@ import { contarProblemas } from '../../services/curriculoValidacaoService'
 interface Props {
   resultado: ResultadoProcessamento
   ativa: boolean
+  /** Fica ao lado do currículo. */
+  lateral?: ReactNode
 }
 
 type ModoVisualizacao = 'visualizar' | 'comparar' | 'editar'
 
-export function CurriculoTab({ resultado, ativa }: Props) {
+export function CurriculoTab({ resultado, ativa, lateral }: Props) {
   if (!resultado.curriculoOtimizado) {
     return (
       <div className="print-reveal curriculo-tab" data-active={ativa ? 'true' : 'false'}>
         <ReportCard title="Currículo ATS otimizado">
           <p className="text-sm text-[var(--color-muted)]">Currículo otimizado não disponível para este relatório.</p>
         </ReportCard>
+        {lateral && <div className="fora-do-curriculo mt-6">{lateral}</div>}
       </div>
     )
   }
 
-  return <CurriculoTabConteudo resultado={resultado} ativa={ativa} original={resultado.curriculoOtimizado} />
+  return <CurriculoTabConteudo resultado={resultado} ativa={ativa} lateral={lateral} original={resultado.curriculoOtimizado} />
 }
 
 function CurriculoTabConteudo({
   resultado,
   ativa,
+  lateral,
   original,
 }: Props & { original: CurriculoOtimizadoResult }) {
   const { candidato, analise, atsAnalise } = resultado
@@ -76,35 +82,38 @@ function CurriculoTabConteudo({
   return (
     <div className="print-reveal curriculo-tab" data-active={ativa ? 'true' : 'false'}>
       <div className="grid gap-5">
+        <p className="text-sm text-ink-soft print:hidden">
+          {foiEditado
+            ? 'As alterações manuais são de responsabilidade do usuário. Revise todas as informações antes de utilizar o currículo em uma candidatura.'
+            : 'Gerado apenas com dados reais do formulário, do currículo enviado e do GitHub — nada é inventado.'}
+        </p>
+
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <p className="text-sm text-[var(--color-ink-soft)]">
-            {foiEditado
-              ? 'As alterações manuais são de responsabilidade do usuário. Revise todas as informações antes de utilizar o currículo em uma candidatura.'
-              : 'Gerado apenas com dados reais do formulário, do currículo enviado e do GitHub — nada é inventado.'}
-          </p>
-          <div className="flex items-center gap-3">
+          <Abas
+            rotulo="Partes do currículo"
+            itens={[
+              { id: 'visualizar', rotulo: 'Visualizar' },
+              { id: 'comparar', rotulo: 'Perfil × Currículo' },
+              { id: 'editar', rotulo: 'Editar' },
+            ]}
+            atual={modo}
+            onSelecionar={setModo}
+          />
+          <div className="flex flex-wrap items-center gap-3">
             {totalProblemas > 0 && (
               <span className="text-xs font-medium text-[var(--color-score-mid)]">
                 ⚠ {totalProblemas} pendência(s) — veja em "Editar"
               </span>
             )}
-            <Button variant="secondary" onClick={handleExportarClick}>
+            <Button onClick={handleExportarClick}>
+              <Download className="size-4 shrink-0" aria-hidden="true" />
               Exportar currículo em PDF
             </Button>
           </div>
         </div>
 
-        <div className="flex gap-2 print:hidden">
-          <Button variant={modo === 'visualizar' ? 'primary' : 'secondary'} onClick={() => setModo('visualizar')}>
-            Visualizar
-          </Button>
-          <Button variant={modo === 'comparar' ? 'primary' : 'secondary'} onClick={() => setModo('comparar')}>
-            Perfil cadastrado × Currículo ATS
-          </Button>
-          <Button variant={modo === 'editar' ? 'primary' : 'secondary'} onClick={() => setModo('editar')}>
-            Editar
-          </Button>
-        </div>
+        <div className="grid items-start gap-6 lg:grid-cols-12 print:block">
+        <div className="grid min-w-0 gap-5 lg:col-span-8">
 
         {modo === 'comparar' && (
           <div className="grid gap-5 print:hidden">
@@ -149,6 +158,9 @@ function CurriculoTabConteudo({
         */}
         <div className="print-reveal" data-active={modo === 'visualizar' ? 'true' : 'false'}>
           <CurriculoOtimizadoView curriculo={curriculo} />
+        </div>
+        </div>
+        {lateral && <div className="fora-do-curriculo lg:col-span-4 print:mt-5">{lateral}</div>}
         </div>
       </div>
 

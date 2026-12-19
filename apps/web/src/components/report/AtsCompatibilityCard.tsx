@@ -1,21 +1,17 @@
 import type { AtsAnalysisResult } from '../../types/engine'
-import { Badge } from '../ui/Badge'
+import { tomDaNota } from '../ui/tomDaNota'
 
-function tomPorNota(nota: number): 'high' | 'mid' | 'low' {
-  if (nota >= 7) return 'high'
-  if (nota >= 4) return 'mid'
-  return 'low'
-}
+const barra = { high: 'bg-score-high', mid: 'bg-score-mid', low: 'bg-score-low' }
 
 export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResult }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-[var(--color-ink-soft)]">{resultado.resumo}</p>
-        <span className="whitespace-nowrap font-mono text-2xl font-semibold text-[var(--color-primary)]">
-          {resultado.notaGeral}
-        </span>
-      </div>
+      <p className="-mt-3 text-xs text-muted">ATS: programas que filtram currículos antes de uma pessoa ler.</p>
+      <p className="font-display text-4xl font-bold">
+        {resultado.notaGeral}
+        <span className="text-sm text-muted"> de 100</span>
+      </p>
+      <p className="text-sm text-ink-soft">{resultado.resumo}</p>
 
       {!resultado.baseadoEmTexto && (
         <p className="rounded-lg bg-[var(--color-well)] p-3 text-xs text-[var(--color-muted)]">
@@ -24,12 +20,18 @@ export function AtsCompatibilityCard({ resultado }: { resultado: AtsAnalysisResu
         </p>
       )}
 
-      <ul className="grid gap-3">
+      <ul>
         {resultado.categorias.map((categoria) => (
-          <li key={categoria.chave} className="rounded-lg border border-[var(--color-line)] p-3">
-            <div className="flex items-center justify-between gap-3">
+          <li key={categoria.chave} className="border-t border-line-soft py-3">
+            <div className="mb-1 flex items-center justify-between gap-3">
               <span className="text-sm font-medium text-[var(--color-ink)]">{categoria.nome}</span>
-              <Badge tone={tomPorNota(categoria.nota)}>{categoria.nota}/10</Badge>
+              <span className="text-sm tabular-nums">{categoria.nota}/10</span>
+            </div>
+            <div className="mb-1 h-2 overflow-hidden rounded-full bg-line-soft">
+              <div
+                className={`h-full rounded-full ${barra[tomDaNota(categoria.nota * 10)]}`}
+                style={{ width: `${categoria.nota * 10}%` }}
+              />
             </div>
             <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{categoria.justificativa}</p>
             {categoria.recomendacoes.length > 0 && (
