@@ -1,11 +1,20 @@
+import { useState } from 'react'
+import { resumoPrivacidade } from '../../data/privacidade'
+import { DialogoPrivacidade } from '../DialogoPrivacidade'
+
+/** Fica fora do PDF: é uma informação sobre o site, não sobre o relatório. */
 export function PrivacyNotice() {
+  const [aberto, setAberto] = useState(false)
   return (
-    <div className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-3">
-      <p className="text-sm font-medium text-[var(--color-primary-bright)]">Modo sem login</p>
-      <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-        Seus dados ficam somente neste navegador. Nada é enviado a servidores, e o histórico local pode ser apagado
-        limpando os dados do site.
+    <div className="mt-6 border-t border-line-soft pt-4 print:hidden">
+      <p className="text-xs font-semibold text-ink-soft">Privacidade</p>
+      <p className="mt-1 text-xs text-muted">
+        {resumoPrivacidade}{' '}
+        <button type="button" onClick={() => setAberto(true)} className="cursor-pointer text-primary-bright underline">
+          Ver detalhes
+        </button>
       </p>
+      <DialogoPrivacidade aberto={aberto} onFechar={() => setAberto(false)} />
     </div>
   )
 }

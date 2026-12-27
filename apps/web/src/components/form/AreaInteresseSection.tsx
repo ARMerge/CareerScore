@@ -1,21 +1,18 @@
-import type { Candidato } from '../../types/models'
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import { NomeArea } from '../../types/enums'
 import { Select } from '../ui/Select'
 import { Input } from '../ui/Input'
-import type { ErrosValidacao } from '../../services/validationService'
 
-interface Props {
-  candidato: Candidato
-  atualizarAreaInteresse: (nome: NomeArea, nomePersonalizado?: string) => void
-  erros: ErrosValidacao
-}
 
 const opcoes = Object.values(NomeArea).map((v) => ({ value: v, label: v }))
 
-export function AreaInteresseSection({ candidato, atualizarAreaInteresse, erros }: Props) {
+export function AreaInteresseSection({ candidato, onChange, erros }: SecaoProps) {
+  const atualizarAreaInteresse = (nome: NomeArea, nomePersonalizado?: string) =>
+    onChange(ops.atualizarAreaInteresse(nome, nomePersonalizado))
   const isOutro = candidato.areaInteresse.nome === NomeArea.OUTRO
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 sm:grid-cols-2">
       <Select
         id="areaInteresse"
         label="Área de interesse"
@@ -26,7 +23,7 @@ export function AreaInteresseSection({ candidato, atualizarAreaInteresse, erros 
       />
       {isOutro && (
         <Input
-          id="areaPersonalizada"
+          id="areaInteressePersonalizada"
           label="Descreva sua área"
           placeholder="Ex: Educação, Direito..."
           value={candidato.areaInteresse.nomePersonalizado ?? ''}

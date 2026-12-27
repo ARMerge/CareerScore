@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useFocoPreso } from '../../hooks/useFocoPreso'
 import { Button } from './Button'
 
 interface AcaoDialogo {
@@ -9,11 +10,11 @@ interface AcaoDialogo {
 interface ConfirmDialogProps {
   aberto: boolean
   titulo: string
-  mensagem: string
+  mensagem: ReactNode
   /** Ação em destaque (ex: "Exportar mesmo assim"). */
   acaoPrimaria: AcaoDialogo
-  /** Ação alternativa, mais segura (ex: "Revisar pendências"). */
-  acaoSecundaria: AcaoDialogo
+  /** Ação alternativa, mais segura (ex: "Revisar pendências"). Omitida em avisos. */
+  acaoSecundaria?: AcaoDialogo
   /** Fechar sem escolher nenhuma ação (clique fora ou Esc). */
   onFechar: () => void
 }
@@ -23,6 +24,9 @@ interface ConfirmDialogProps {
  * de window.confirm(), que só oferece "OK/Cancelar" fixos pelo navegador.
  */
 export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecundaria, onFechar }: ConfirmDialogProps) {
+  const caixaRef = useRef<HTMLDivElement>(null)
+  useFocoPreso(caixaRef, aberto)
+
   useEffect(() => {
     if (!aberto) return
     function aoTeclar(e: KeyboardEvent) {
@@ -36,24 +40,27 @@ export function ConfirmDialog({ aberto, titulo, mensagem, acaoPrimaria, acaoSecu
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 print:hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center animate-fade bg-black/75 p-4 print:hidden"
       onClick={onFechar}
     >
       <div
+        ref={caixaRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-titulo"
-        className="w-full max-w-sm rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas-raised)] p-5 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto animate-pop rounded-xl border border-line bg-canvas-raised p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="confirm-dialog-titulo" className="mb-2 font-display text-base font-semibold text-[var(--color-ink)]">
           {titulo}
         </h2>
-        <p className="mb-5 text-sm leading-relaxed text-[var(--color-ink-soft)]">{mensagem}</p>
+        <div className="mb-5 space-y-3 text-sm leading-relaxed text-[var(--color-ink-soft)]">{mensagem}</div>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary" onClick={acaoSecundaria.onClick}>
-            {acaoSecundaria.rotulo}
-          </Button>
+          {acaoSecundaria && (
+            <Button variant="secondary" onClick={acaoSecundaria.onClick}>
+              {acaoSecundaria.rotulo}
+            </Button>
+          )}
           <Button variant="primary" onClick={acaoPrimaria.onClick}>
             {acaoPrimaria.rotulo}
           </Button>

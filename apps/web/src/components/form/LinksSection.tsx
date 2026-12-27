@@ -1,18 +1,11 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Candidato, LinkProfissional } from '../../types/models'
 import { NomeArea, TipoLink } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
 import { Button } from '../ui/Button'
-import type { ErrosValidacao } from '../../services/validationService'
 
-interface Props {
-  areaInteresse: Candidato['areaInteresse']
-  links: LinkProfissional[]
-  adicionar: () => void
-  atualizar: (id: string, patch: Partial<LinkProfissional>) => void
-  remover: (id: string) => void
-  erros: ErrosValidacao
-}
 
 const opcoesTipo = Object.values(TipoLink).map((v) => ({ value: v, label: v }))
 
@@ -34,7 +27,11 @@ function obterOrientacaoLinks(areaInteresse: Candidato['areaInteresse']): string
   return 'Adicione LinkedIn e um portfólio/link profissional que comprove sua trajetória na área.'
 }
 
-export function LinksSection({ areaInteresse, links, adicionar, atualizar, remover, erros }: Props) {
+export function LinksSection({ candidato, onChange, erros }: SecaoProps) {
+  const { areaInteresse, links } = candidato
+  const adicionar = () => onChange(ops.adicionarLink())
+  const atualizar = (id: string, patch: Partial<LinkProfissional>) => onChange(ops.atualizarLink(id, patch))
+  const remover = (id: string) => onChange(ops.removerLink(id))
   const podeAdicionar = links.length < Object.values(TipoLink).length
 
   return (
@@ -45,28 +42,22 @@ export function LinksSection({ areaInteresse, links, adicionar, atualizar, remov
         </p>
       )}
       {links.map((link, i) => (
-        <div key={link.idLink} className="flex items-end gap-3">
+        <div key={link.idLink} className="grid items-start gap-3 sm:grid-cols-[11rem_1fr_auto]">
           <Select
             label="Tipo"
             options={opcoesTipo}
             value={link.tipo}
             onChange={(e) => atualizar(link.idLink, { tipo: e.target.value as TipoLink })}
-            className="w-40"
           />
           <Input
+            id={`link_${i}`}
             label="URL"
             placeholder="https://..."
             value={link.url}
             onChange={(e) => atualizar(link.idLink, { url: e.target.value })}
             error={erros[`link_${i}`]}
-            className="flex-1"
           />
-          <button
-            onClick={() => remover(link.idLink)}
-            className="mb-2.5 text-xs font-medium text-[var(--color-score-low)] hover:underline"
-          >
-            Remover
-          </button>
+          <Button variant="ghost" className="sm:mt-6" onClick={() => remover(link.idLink)}>Remover</Button>
         </div>
       ))}
       <Button variant="secondary" onClick={adicionar} className="self-start" disabled={!podeAdicionar}>

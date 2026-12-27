@@ -1,23 +1,14 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Candidato } from "../../types/models";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
-import type { ErrosValidacao } from "../../services/validationService";
 import { formatarTelefone } from "../../utils/formatters";
 
-interface Props {
-  candidato: Candidato;
-  atualizarCampo: <K extends keyof Candidato>(
-    campo: K,
-    valor: Candidato[K]
-  ) => void;
-  erros: ErrosValidacao;
-}
 
-export function DadosPessoaisSection({
-  candidato,
-  atualizarCampo,
-  erros,
-}: Props) {
+export function DadosPessoaisSection({ candidato, onChange, erros }: SecaoProps) {
+  const atualizarCampo = <K extends keyof Candidato>(campo: K, valor: Candidato[K]) =>
+    onChange(ops.atualizarCampo(campo, valor))
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <Input

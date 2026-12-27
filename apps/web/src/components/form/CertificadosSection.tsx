@@ -1,26 +1,18 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type { Certificado } from '../../types/models'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
 import { Input } from '../ui/Input'
 import { DateInput } from './DateInput'
 
-interface Props {
-  certificados: Certificado[]
-  adicionar: (titulo?: string) => void
-  atualizar: (id: string, patch: Partial<Certificado>) => void
-  remover: (id: string) => void
-  definirArquivo: (id: string, arquivo: File) => void
-  removerArquivo: (id: string) => void
-}
 
-export function CertificadosSection({
-  certificados,
-  adicionar,
-  atualizar,
-  remover,
-  definirArquivo,
-  removerArquivo,
-}: Props) {
+export function CertificadosSection({ candidato, onChange }: SecaoProps) {
+  const certificados = candidato.certificados
+  const adicionar = (titulo?: string) => onChange(ops.adicionarCertificado(titulo))
+  const atualizar = (id: string, patch: Partial<Certificado>) => onChange(ops.atualizarCertificado(id, patch))
+  const remover = (id: string) => onChange(ops.removerCertificado(id))
+  const definirArquivo = (id: string, arquivo: File) => onChange(ops.definirArquivoCertificado(id, arquivo))
+  const removerArquivo = (id: string) => onChange(ops.removerArquivoCertificado(id))
   function separarTitulo(id: string, valor: string) {
     const partes = valor.split(',').map((item) => item.trim()).filter(Boolean)
     if (partes.length <= 1) return
@@ -29,7 +21,7 @@ export function CertificadosSection({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {certificados.length === 0 && (
         <p className="text-sm text-[var(--color-muted)]">
           Nenhum certificado adicionado. Use esta etapa para cursos e certificações; projetos publicados entram nos
@@ -38,15 +30,10 @@ export function CertificadosSection({
       )}
 
       {certificados.map((certificado, i) => (
-        <Card key={certificado.idCertificado}>
+        <div key={certificado.idCertificado} className="border-t border-line-soft py-5 first:border-t-0 first:pt-0">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--color-muted)]">Certificado {i + 1}</span>
-            <button
-              onClick={() => remover(certificado.idCertificado)}
-              className="text-xs font-medium text-[var(--color-score-low)] hover:underline"
-            >
-              Remover
-            </button>
+            <span className="text-sm font-semibold text-ink">Certificado {i + 1}</span>
+            <Button variant="ghost" onClick={() => remover(certificado.idCertificado)}>Remover</Button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -75,10 +62,11 @@ export function CertificadosSection({
               onChange={(valor) => atualizar(certificado.idCertificado, { dataEmissao: valor })}
             />
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-[var(--color-ink)]">
+              <label htmlFor={`arquivo-${certificado.idCertificado}`} className="mb-1.5 block text-xs font-semibold text-ink-soft">
                 Imagem ou PDF do certificado (opcional)
               </label>
               <input
+                id={`arquivo-${certificado.idCertificado}`}
                 type="file"
                 accept="image/*,.pdf"
                 onChange={(e) => {
@@ -100,10 +88,10 @@ export function CertificadosSection({
               )}
             </div>
           </div>
-        </Card>
+        </div>
       ))}
 
-      <Button variant="secondary" onClick={() => adicionar()} className="self-start">
+      <Button variant="secondary" onClick={() => adicionar()} className="mt-2 self-start">
         + Adicionar certificado
       </Button>
     </div>

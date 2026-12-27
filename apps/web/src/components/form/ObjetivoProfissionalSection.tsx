@@ -1,3 +1,5 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import type {
   Candidato,
   ModoObjetivoProfissional,
@@ -8,15 +10,11 @@ import type {
 import { Modalidade } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Select } from '../ui/Select'
-import type { ErrosValidacao } from '../../services/validationService'
+import { Chip } from '../ui/Chip'
+import { Button } from '../ui/Button'
 import { contratosAoAlterarNivel, contratosVisiveisParaNivel } from '../../services/objetivoContratoService'
 import { ajustarModalidadePreferida } from '../../services/modalidadePreferenciaService'
 
-interface Props {
-  candidato: Candidato
-  atualizarCampo: <K extends keyof Candidato>(campo: K, valor: Candidato[K]) => void
-  erros: ErrosValidacao
-}
 
 const niveis: NivelSenioridadeAlvo[] = [
   'Aprendiz',
@@ -62,7 +60,9 @@ function criarOpcao(indice: number): OpcaoObjetivoProfissional {
   }
 }
 
-export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }: Props) {
+export function ObjetivoProfissionalSection({ candidato, onChange, erros }: SecaoProps) {
+  const atualizarCampo = <K extends keyof Candidato>(campo: K, valor: Candidato[K]) =>
+    onChange(ops.atualizarCampo(campo, valor))
   const objetivo = candidato.objetivoProfissional
 
   const atualizarObjetivo = (patch: Partial<typeof objetivo>) => {
@@ -125,39 +125,24 @@ export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }
 
   return (
     <div className="grid gap-6">
-      <div>
-        <h2 className="mb-2 font-display text-xl font-semibold text-[var(--color-ink)]">Objetivo profissional</h2>
-        <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+      <p className="text-sm leading-relaxed text-muted">
           Informe até três caminhos que quer buscar agora, ou escolha a descoberta assistida se ainda estiver explorando possibilidades.
-        </p>
-      </div>
+      </p>
 
-      <fieldset className="grid gap-3">
-        <legend className="text-sm font-medium text-[var(--color-ink)]">Você já sabe o que quer?</legend>
-        <div className="grid gap-2">
-          {[
-            ['definido', 'Já sei o que quero'],
-            ['exploracao', 'Ainda não sei'],
-          ].map(([modo, label]) => (
-            <label key={modo} className="flex items-center gap-2 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-ink-soft)]">
-              <input
-                type="radio"
-                name="modoObjetivoProfissional"
-                checked={objetivo.modo === modo}
-                onChange={() => definirModo(modo as ModoObjetivoProfissional)}
-              />
-              {label}
-            </label>
-          ))}
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 text-xs font-semibold text-ink-soft">Você já sabe o que quer?</legend>
+        <div className="flex flex-wrap gap-2">
+          <Chip marcado={objetivo.modo === 'definido'} onClick={() => definirModo('definido')}>Já sei o que quero</Chip>
+          <Chip marcado={objetivo.modo === 'exploracao'} onClick={() => definirModo('exploracao')}>Ainda não sei</Chip>
         </div>
-        {erros.modo && <span className="text-xs text-[var(--color-score-low)]">{erros.modo}</span>}
+        {erros.modo && <span role="alert" className="text-xs text-score-low">{erros.modo}</span>}
       </fieldset>
 
       {objetivo.modo === 'definido' && (
         <div className="grid gap-4">
           <p className="text-sm text-[var(--color-muted)]">Adicione de 1 a 3 objetivos. O primeiro será usado como prioridade inicial.</p>
           {objetivo.opcoes.map((opcao, indice) => (
-            <div key={opcao.id} className="grid gap-4 rounded-lg border border-[var(--color-line)] p-4 transition-all duration-200 ease-out">
+            <div key={opcao.id} className="grid gap-4 rounded-lg border border-line-soft p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-[var(--color-ink)]">Objetivo {indice + 1}</span>
                 {objetivo.opcoes.length > 1 && (
@@ -168,6 +153,7 @@ export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }
               </div>
 
               <Input
+                id={`opcao_${indice}`}
                 label="Cargo ou área desejada"
                 placeholder="Ex: Assistente Administrativo, RH, Vendas"
                 value={opcao.cargoOuArea}
@@ -183,16 +169,15 @@ export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }
               />
 
               <fieldset className="grid gap-2">
-                <legend className="text-sm font-medium text-[var(--color-ink)]">Modalidades aceitas</legend>
+                <legend className="mb-2 text-xs font-semibold text-ink-soft">Modalidades aceitas</legend>
                 <div className="flex flex-wrap gap-2">
                   {modalidades.map((modalidade) => (
-                    <label key={modalidade} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-ink-soft)]">
-                      <input type="checkbox" checked={opcao.modalidadesAceitas.includes(modalidade)} onChange={() => alternarModalidadeOpcao(indice, modalidade)} />
+                    <Chip key={modalidade} marcado={opcao.modalidadesAceitas.includes(modalidade)} onClick={() => alternarModalidadeOpcao(indice, modalidade)}>
                       {modalidade}
-                    </label>
+                    </Chip>
                   ))}
                 </div>
-                {erros[`modalidades_${indice}`] && <span className="text-xs text-[var(--color-score-low)]">{erros[`modalidades_${indice}`]}</span>}
+                {erros[`modalidades_${indice}`] && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros[`modalidades_${indice}`]}</span>}
               </fieldset>
 
               {opcao.modalidadesAceitas.length > 0 && (
@@ -209,29 +194,23 @@ export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }
 
               {contratosVisiveisParaNivel(opcao.nivelAlvo) && (
                 <fieldset className="grid gap-2 transition-all duration-200 ease-out">
-                  <legend className="text-sm font-medium text-[var(--color-ink)]">Tipos de contrato aceitos</legend>
+                  <legend className="mb-2 text-xs font-semibold text-ink-soft">Tipos de contrato aceitos</legend>
                   <div className="flex flex-wrap gap-2">
                     {contratos.map((contrato) => (
-                      <label key={contrato} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-ink-soft)]">
-                        <input type="checkbox" checked={opcao.tiposContratoAceitos.includes(contrato)} onChange={() => alternarContratoOpcao(indice, contrato)} />
+                      <Chip key={contrato} marcado={opcao.tiposContratoAceitos.includes(contrato)} onClick={() => alternarContratoOpcao(indice, contrato)}>
                         {contrato === 'Freelance' ? 'Freelancer' : contrato}
-                      </label>
+                      </Chip>
                     ))}
                   </div>
-                  {erros[`contratos_${indice}`] && <span className="text-xs text-[var(--color-score-low)]">{erros[`contratos_${indice}`]}</span>}
+                  {erros[`contratos_${indice}`] && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros[`contratos_${indice}`]}</span>}
                 </fieldset>
               )}
             </div>
           ))}
-          {erros.opcoes && <span className="text-xs text-[var(--color-score-low)]">{erros.opcoes}</span>}
-          <button
-            type="button"
-            className="rounded-lg border border-[var(--color-line)] px-4 py-2 text-sm font-semibold text-[var(--color-ink)] disabled:opacity-50"
-            disabled={objetivo.opcoes.length >= 3}
-            onClick={adicionarOpcao}
-          >
-            Adicionar objetivo
-          </button>
+          {erros.opcoes && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros.opcoes}</span>}
+          <Button variant="ghost" className="justify-self-start" disabled={objetivo.opcoes.length >= 3} onClick={adicionarOpcao}>
+            Adicionar objetivo (até 3)
+          </Button>
         </div>
       )}
 
@@ -240,7 +219,7 @@ export function ObjetivoProfissionalSection({ candidato, atualizarCampo, erros }
           <p className="text-sm text-[var(--color-muted)]">
             Você pode continuar sem escolher cargo, área, nível ou tecnologia. O CareerScore usará competências, experiências, formação, idiomas, certificados e interesses para sugerir caminhos possíveis.
           </p>
-          {erros.preferenciasExploracao && <span className="text-xs text-[var(--color-score-low)]">{erros.preferenciasExploracao}</span>}
+          {erros.preferenciasExploracao && <span role="alert" className="text-xs text-[var(--color-score-low)]">{erros.preferenciasExploracao}</span>}
           <Input
             label="Interesses"
             placeholder="Ex: saúde, tecnologia, design, logística, educação"

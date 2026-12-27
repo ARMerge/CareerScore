@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mensagemFallbackJSearch } from '../services/vagasMensagemService'
+import { mensagemFallbackJSearch } from '../../services/vagasMensagemService'
 
 describe('mensagemFallbackJSearch', () => {
   it('diferencia timeout da fonte real', () => {

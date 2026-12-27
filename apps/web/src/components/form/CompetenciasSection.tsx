@@ -1,16 +1,12 @@
+import type { SecaoProps } from './secoes'
+import * as ops from './operacoes'
 import { useState } from 'react'
 import type { Competencia } from '../../types/models'
-import { NomeArea, TipoCompetencia } from '../../types/enums'
+import { TipoCompetencia } from '../../types/enums'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { competenciasReferenciaPorArea } from '../../data/competenciasReferencia'
 
-interface Props {
-  competencias: Competencia[]
-  areaInteresse: NomeArea
-  adicionar: (nome: string, tipo: TipoCompetencia) => void
-  remover: (id: string) => void
-}
 
 const sugestoesComportamentais = [
   'Comunicação',
@@ -42,8 +38,7 @@ function SugestoesChips({
           key={s}
           type="button"
           onClick={() => onSelecionar(s)}
-          className="rounded-full border border-dashed border-[var(--color-line)] px-2.5 py-1 text-xs
-            text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          className="min-h-8 cursor-pointer rounded px-2.5 py-1 text-[13px] text-ink-soft hover:bg-canvas-elevated hover:text-ink"
         >
           + {s}
         </button>
@@ -70,11 +65,11 @@ function ListaTags({
       {filtradas.map((c) => (
         <span
           key={c.idCompetencia}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-3 py-1.5 text-sm text-[var(--color-primary-dark)]"
+          className="inline-flex items-center gap-1 rounded bg-canvas-elevated py-0.5 pl-2.5 text-xs font-semibold text-ink-soft"
         >
           {c.nome}
-          <button onClick={() => remover(c.idCompetencia)} aria-label={`Remover ${c.nome}`} className="text-xs opacity-60 hover:opacity-100">
-            x
+          <button type="button" onClick={() => remover(c.idCompetencia)} aria-label={`Remover ${c.nome}`} className="size-8 cursor-pointer hover:text-ink">
+            ×
           </button>
         </span>
       ))}
@@ -82,7 +77,11 @@ function ListaTags({
   )
 }
 
-export function CompetenciasSection({ competencias, areaInteresse, adicionar, remover }: Props) {
+export function CompetenciasSection({ candidato, onChange }: SecaoProps) {
+  const competencias = candidato.competencias
+  const areaInteresse = candidato.areaInteresse.nome
+  const adicionar = (nome: string, tipo: TipoCompetencia) => onChange(ops.adicionarCompetencia(nome, tipo))
+  const remover = (id: string) => onChange(ops.removerCompetencia(id))
   const [tecnica, setTecnica] = useState('')
   const [comportamental, setComportamental] = useState('')
 
@@ -112,13 +111,13 @@ export function CompetenciasSection({ competencias, areaInteresse, adicionar, re
           jaAdicionadas={nomesAtuais}
           onSelecionar={(s) => submeterTecnica(s)}
         />
-        <div className="mb-3 flex gap-2">
+        <div className="mb-3 flex flex-wrap gap-2">
           <Input
+            aria-label="Nova competência técnica"
             placeholder="Ex: React, SQL, Excel, Photoshop..."
             value={tecnica}
             onChange={(e) => setTecnica(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), submeterTecnica())}
-            className="flex-1"
           />
           <Button variant="secondary" onClick={() => submeterTecnica()}>Adicionar</Button>
         </div>
@@ -135,13 +134,13 @@ export function CompetenciasSection({ competencias, areaInteresse, adicionar, re
           jaAdicionadas={nomesAtuais}
           onSelecionar={(s) => submeterComportamental(s)}
         />
-        <div className="mb-3 flex gap-2">
+        <div className="mb-3 flex flex-wrap gap-2">
           <Input
+            aria-label="Nova competência comportamental"
             placeholder="Ex: Comunicação, Trabalho em equipe..."
             value={comportamental}
             onChange={(e) => setComportamental(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), submeterComportamental())}
-            className="flex-1"
           />
           <Button variant="secondary" onClick={() => submeterComportamental()}>Adicionar</Button>
         </div>
